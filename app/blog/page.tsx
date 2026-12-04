@@ -1,5 +1,6 @@
 // app/blog/page.tsx
 import Link from "next/link";
+import { backgroundTopicSlugs, backgroundTopics } from "@/lib/backgroundTopics";
 
 const blogPosts = [
   {
@@ -99,6 +100,19 @@ export default function BlogIndex() {
         <p className="text-xl text-gray-600 text-center mb-12">
           Tools and guides for transparent PNGs, logos, and product photos.
         </p>
+
+        <section className="mb-10">
+          <h2 className="mb-4 text-2xl font-semibold">Background removal tools</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {backgroundTopicSlugs.map(slug => (
+              <Link key={slug} href={`/${slug}`}
+                className="block rounded-xl border bg-white p-5 transition hover:border-blue-400 hover:shadow-md">
+                <h3 className="mb-2 text-lg font-semibold">{backgroundTopics[slug].title}</h3>
+                <p className="text-sm leading-6 text-gray-600">{backgroundTopics[slug].description}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {sections.map(section => (
           <section key={section.title} className="mb-10">

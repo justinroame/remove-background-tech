@@ -29,6 +29,7 @@ export default function Page() {
       <section>
         <h2>Related guides</h2>
         <ul>
+          <li><Link href="/background-remover-png">Remove a solid backdrop from an existing PNG</Link></li>
           <li><Link href="/blog/transparent-png-maker">Transparent PNG maker and transparency checks</Link></li>
           <li><Link href="/blog/how-to-remove-background-from-image">How to remove a background from an image</Link></li>
         </ul>

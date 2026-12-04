@@ -38,6 +38,7 @@ export default function Page() {
       <section>
         <h2>Related guides</h2>
         <ul>
+          <li><Link href="/remove-background-png">Remove a background and save it as PNG</Link></li>
           <li><Link href="/blog/remove-background-from-logo">Remove the background from a logo</Link></li>
           <li><Link href="/blog/white-background-product-photos">Make the background white for a product photo</Link></li>
           <li><Link href="/blog/how-to-remove-background-from-image">How to remove a background from an image</Link></li>

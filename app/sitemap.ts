@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { backgroundTopicSlugs } from "@/lib/backgroundTopics";
 
 const baseUrl = "https://remove-background.tech";
 const lastModified = new Date("2026-04-02T00:00:00.000Z");
@@ -12,6 +13,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
+    ...backgroundTopicSlugs.map(slug => ({
+      url: `${baseUrl}/${slug}`,
+      lastModified: libraryUpdated,
+    })),
     {
       url: `${baseUrl}/editor`,
       lastModified,

@@ -1,77 +1,52 @@
 import Link from "next/link";
+import { BackgroundGuide, guideMetadata } from "@/components/BackgroundGuide";
 
-export const metadata = {
-  title: "How to Remove a Background from an Image",
-  alternates: { canonical: "https://remove-background.tech/blog/how-to-remove-background-from-image" },
-  description:
-    "Remove a background online in seconds and download a transparent PNG without Photoshop or complex editing software.",
-};
+const title = "How to Remove a Background from an Image";
+const intro = "Use this walkthrough to pick a good photo, remove the background, check the edges, and save the result with transparency or a solid backdrop.";
+
+export const metadata = guideMetadata("how-to-remove-background-from-image", title, intro);
 
 export default function Page() {
   return (
-    <article className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-4xl md:text-5xl font-bold mb-6">
-        How to Remove a Background from an Image
-      </h1>
-
-      <div className="prose prose-lg max-w-none">
-        <p className="lead text-xl text-gray-600 mb-8">
-          If you need a transparent PNG quickly, the fastest option is to use an online background remover instead of editing the image by hand.
-        </p>
-
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-8 my-10 text-center">
-          <p className="text-2xl font-semibold mb-4">Start here:</p>
-          <Link
-            href="/"
-            className="inline-block bg-black text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-gray-800 transition"
-          >
-            Try a Free Watermarked Preview
-          </Link>
-        </div>
-
-        <h2>Why people remove backgrounds</h2>
-        <p>
-          Clean cutouts are useful for product photos, logos, presentations, profile pictures, online stores, and social graphics. The old manual route can
-          take a long time. A focused AI tool gets you most of the way there in seconds.
-        </p>
-
-        <h2>How to remove a background online</h2>
-        <ol>
-          <li>Go to <Link href="/" className="underline">remove-background.tech</Link></li>
-          <li>Upload your image</li>
-          <li>Wait while the background is removed</li>
-          <li>Download a watermarked preview or use a credit to save the transparent PNG without the watermark.</li>
-        </ol>
-
-        <h2>When this works best</h2>
+    <BackgroundGuide title={title} intro={intro}>
+      <section className="mt-9">
+        <h2>1. Choose a clear photo of the subject</h2>
+        <p>Start with the sharpest original you have. Pick a photo with space between the subject and the background. If two products are touching or several people overlap, use a different photo or crop around the subject first.</p>
+      </section>
+      <section>
+        <h2>2. Upload the image to remove its background</h2>
+        <p>Open the <Link href="/remove-background-from-image">image background removal tool</Link> and upload the file. The editor shows the cutout when processing finishes. You can try this without creating an account.</p>
+        <figure className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <img src="/silver-sports-car.jpg" alt="Original photo of a silver car with its surroundings" width={1024} height={1024} loading="lazy" className="aspect-square w-full rounded-xl border object-contain" />
+            <p className="mt-2 text-sm font-medium">Original photo</p>
+          </div>
+          <div>
+            <img src="/demos/silver-sports-car.webp" alt="Silver car cutout on a checkerboard showing where the original background was removed" width={512} height={512} loading="lazy" className="aspect-square w-full rounded-xl border bg-[url('/checkerboard.png')] object-contain" />
+            <p className="mt-2 text-sm font-medium">Watermarked preview with the background removed</p>
+          </div>
+        </figure>
+      </section>
+      <section>
+        <h2>3. Inspect the edges on white and black</h2>
+        <p>Switch the preview to white and check for dark edges. Then switch to black and check for pale halos and missing details. Look inside openings, such as between parts of a handle, and around thin shapes such as hair or wires. If the edit cuts into the subject, try a brighter or sharper original.</p>
+      </section>
+      <section>
+        <h2>4. Save a transparent or solid-background PNG</h2>
+        <p>Choose <strong>Transparent background</strong> to use the cutout in a slide, graphic, or on another webpage. Choose white or black to include that color in the saved image. The free PNG preview includes a watermark. Removing the watermark uses one credit.</p>
+      </section>
+      <section>
+        <h2>Why does my cutout still have a white box?</h2>
+        <p>A preview app may display transparent pixels on white. Put the downloaded PNG on a brightly colored layer to test it. If a solid box stays visible, return to the editor, select transparency, and download the file again. Avoid converting it to JPG if you need the background to remain transparent.</p>
+      </section>
+      <section>
+        <h2>Related tools</h2>
         <ul>
-          <li>Product photos for online stores and marketplaces</li>
-          <li>Logos that need a transparent background</li>
-          <li>Portraits and headshots for websites or resumes</li>
-          <li>Quick design prep without opening Photoshop</li>
+          <li><Link href="/blog/transparent-png-maker">Make a transparent PNG</Link></li>
+          <li><Link href="/blog/remove-background-from-logo">Remove a logo background</Link></li>
+          <li><Link href="/blog/white-background-product-photos">Give product photos a white background</Link></li>
         </ul>
-
-        <h2>Related guides</h2>
-        <ul>
-          <li><Link href="/blog/transparent-png-maker" className="underline">Make and test a transparent PNG</Link></li>
-          <li><Link href="/blog/remove-background-product-photos-etsy-shopify" className="underline">Removing backgrounds from product photos</Link></li>
-          <li><Link href="/blog/remove-background-for-amazon-listings" className="underline">Removing backgrounds for Amazon listings</Link></li>
-          <li><Link href="/blog/white-background-product-photos" className="underline">Making white background product photos</Link></li>
-          <li><Link href="/blog/remove-background-from-logo" className="underline">Making a logo background transparent</Link></li>
-          <li><Link href="/blog/remove-background-without-photoshop" className="underline">Removing backgrounds without Photoshop</Link></li>
-        </ul>
-
-        <div className="text-center my-12">
-          <Link
-            href="/"
-            className="inline-block bg-black text-white px-10 py-5 rounded-xl text-xl font-bold hover:bg-gray-800 transition"
-          >
-            Upload an Image and Try It
-          </Link>
-        </div>
-
-        <p className="text-sm text-gray-500 mt-16">Last updated: December 4, 2026</p>
-      </div>
-    </article>
+      </section>
+    </BackgroundGuide>
   );
 }

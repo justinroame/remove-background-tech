@@ -74,9 +74,7 @@ export default function HomeUploader({ embedded = false, initialBackground, uplo
           </div>
 
           <h1 className="mb-6 text-3xl md:text-5xl font-bold text-gray-800">
-            Upload an image to
-            <br />
-            <span className="text-blue-600">remove the background</span>
+            Background Remover
           </h1>
 
           <p className="text-gray-600 mb-6">Try any photo without an account. Download a watermarked PNG for free, or use one credit for a PNG without the watermark.</p>

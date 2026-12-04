@@ -35,6 +35,7 @@ export default function Page() {
       <section>
         <h2>Related guides</h2>
         <ul>
+          <li><Link href="/white-background-remover">Remove a white background instead</Link></li>
           <li><Link href="/blog/remove-background-for-amazon-listings">Preparing Amazon listing photos</Link></li>
           <li><Link href="/blog/remove-background-product-photos-etsy-shopify">Preparing Etsy and Shopify product photos</Link></li>
           <li><Link href="/blog/transparent-png-maker">Make a transparent PNG instead</Link></li>
