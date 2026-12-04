@@ -83,7 +83,7 @@ export default function GlobalHeader() {
 
       {/* MOBILE DROPDOWN MENU */}
       {open && (
-        <div className="sm:hidden bg-white border-t shadow-md px-6 py-4 space-y-4 animate-slideDown">
+        <div id="mobile-navigation" className="md:hidden bg-white border-t shadow-md px-6 py-4 space-y-4 animate-slideDown">
           <Link href="/blog" className="block text-lg font-medium text-gray-800" onClick={() => setOpen(false)}>
             Guides
           </Link>
