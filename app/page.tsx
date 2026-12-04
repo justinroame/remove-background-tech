@@ -18,6 +18,7 @@ export default function HomePage() {
         <ul className="mt-4 grid gap-3 text-blue-700 sm:grid-cols-2">
           <li><Link href="/remove-background" className="underline">Remove a photo background online</Link></li>
           <li><Link href="/remove-background-from-image" className="underline">Remove a background from an image</Link></li>
+          <li><Link href="/blog/transparent-png-maker" className="underline">Transparent PNG Maker</Link></li>
           <li><Link href="/ai-background-remover" className="underline">AI background remover</Link></li>
           <li><Link href="/blog/best-background-remover-2025" className="underline">Why choose us? Compare background removers</Link></li>
           <li><Link href="/blog" className="underline">Browse the Background Removal Library</Link></li>

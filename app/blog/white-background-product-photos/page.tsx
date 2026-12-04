@@ -1,3 +1,4 @@
+import BackgroundExample from "@/components/BackgroundExample";
 import Link from "next/link";
 import { BackgroundGuide, guideMetadata } from "@/components/BackgroundGuide";
 
@@ -9,16 +10,10 @@ export const metadata = guideMetadata("white-background-product-photos", "White 
 export default function Page() {
   return (
     <BackgroundGuide title={title} intro={intro} uploadLabel="Upload Product Photo" white>
-      <figure className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <img src="/watch-closeup.jpg" alt="Original product photo of a watch" width={1024} height={1024} loading="lazy" className="aspect-square w-full rounded-xl border object-contain" />
-          <p className="mt-2 text-sm font-medium">Original product photo</p>
-        </div>
-        <div>
-          <img src="/demos/watch-closeup.webp" alt="Watch with the original background removed and displayed on white" width={512} height={512} loading="lazy" className="aspect-square w-full rounded-xl border bg-white object-contain" />
-          <p className="mt-2 text-sm font-medium">Cutout on white with the preview watermark</p>
-        </div>
-      </figure>
+      <BackgroundExample image="trunwel-beard-soap" label="TRUNWEL beard soap before and after adding a white background" white
+        before="Original TRUNWEL sandalwood beard soap product image on gray with a cast shadow"
+        after="TRUNWEL beard soap cutout displayed on pure white with a preview watermark"
+        note="This TRUNWEL sandalwood beard soap listing image started on gray. We removed the backdrop and cast shadow and placed the resulting cutout over white to show what the white editor setting does." />
       <section>
         <h2>How to put a product photo on a white background</h2>
         <ol>

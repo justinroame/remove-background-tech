@@ -11,17 +11,6 @@ export default function GlobalHeader() {
   const { user, loading, logout } = useUser();
   const [open, setOpen] = useState(false);
 
-  if (loading) {
-    return (
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b">
-        <div className="mx-auto max-w-7xl px-6 py-4 flex justify-between items-center">
-          <div className="h-10 w-48 bg-gray-200 animate-pulse rounded" />
-          <div className="h-10 w-40 bg-gray-200 animate-pulse rounded" />
-        </div>
-      </header>
-    );
-  }
-
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b shadow-sm">
       <div className="mx-auto max-w-7xl px-6 py-4 flex justify-between items-center">
@@ -47,12 +36,15 @@ export default function GlobalHeader() {
         </Link>
 
         {/* RIGHT — Desktop Links */}
-        <div className="hidden sm:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-6">
+          <Link href="/blog" className="text-sm font-medium hover:text-gray-900">
+            Guides
+          </Link>
           <Link href="/pricing" className="text-sm font-medium hover:text-gray-900">
             Pricing
           </Link>
 
-          {user ? (
+          {loading ? <span aria-hidden="true" className="h-9 w-32 animate-pulse rounded bg-gray-100" /> : user ? (
             <>
               <CreditsPill />
               <button
@@ -79,9 +71,11 @@ export default function GlobalHeader() {
 
         {/* RIGHT — Hamburger (mobile only) */}
         <button
-          className="sm:hidden p-2 rounded-md"
+          className="md:hidden p-2 rounded-md"
           onClick={() => setOpen(!open)}
           aria-label="Toggle Menu"
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
         >
           {open ? <X size={30} /> : <Menu size={30} />}
         </button>
@@ -90,6 +84,9 @@ export default function GlobalHeader() {
       {/* MOBILE DROPDOWN MENU */}
       {open && (
         <div className="sm:hidden bg-white border-t shadow-md px-6 py-4 space-y-4 animate-slideDown">
+          <Link href="/blog" className="block text-lg font-medium text-gray-800" onClick={() => setOpen(false)}>
+            Guides
+          </Link>
           <Link
             href="/pricing"
             className="block text-lg font-medium text-gray-800"
@@ -98,7 +95,7 @@ export default function GlobalHeader() {
             Pricing
           </Link>
 
-          {user ? (
+          {!loading && (user ? (
             <>
               <div className="pt-2">
                 <CreditsPill />
@@ -132,7 +129,7 @@ export default function GlobalHeader() {
                 Sign Up
               </Link>
             </>
-          )}
+          ))}
         </div>
       )}
     </header>

@@ -18,12 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: libraryUpdated,
     })),
     {
-      url: `${baseUrl}/editor`,
-      lastModified,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/pricing`,
       lastModified,
       changeFrequency: "weekly",

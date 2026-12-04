@@ -1,3 +1,4 @@
+import BackgroundExample from "@/components/BackgroundExample";
 import Link from "next/link";
 import { BackgroundGuide, guideMetadata } from "@/components/BackgroundGuide";
 
@@ -9,16 +10,10 @@ export const metadata = guideMetadata("transparent-png-maker", "Transparent PNG 
 export default function Page() {
   return (
     <BackgroundGuide title={title} intro={intro} uploadLabel="Upload Image for PNG">
-      <figure className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <img src="/iphone-product.jpg" alt="Original phone product photo with its background" width={1024} height={1024} loading="lazy" className="aspect-square w-full rounded-xl border object-contain" />
-          <p className="mt-2 text-sm font-medium">Original image</p>
-        </div>
-        <div>
-          <img src="/demos/iphone-product.webp" alt="Phone cutout on a checkerboard to show transparent pixels, with a preview watermark" width={512} height={512} loading="lazy" className="aspect-square w-full rounded-xl border bg-[url('/checkerboard.png')] object-contain" />
-          <p className="mt-2 text-sm font-medium">Watermarked preview with a transparent background</p>
-        </div>
-      </figure>
+      <BackgroundExample image="trunwel-beetroot-bottle" label="TRUNWEL bottle before and after background removal"
+        before="Original TRUNWEL beetroot bottle product image on a pale backdrop"
+        after="TRUNWEL beetroot bottle cutout with a transparent background and a preview watermark"
+        note="We ran the TRUNWEL beetroot listing image through this tool. The pale backdrop and floor shadow were removed. The checkerboard is the page backdrop used to show transparency." />
       <section>
         <h2>How to remove a background and save a transparent PNG</h2>
         <ol>

@@ -1,3 +1,4 @@
+import BackgroundExample from "@/components/BackgroundExample";
 import Link from "next/link";
 import { BackgroundGuide, guideMetadata } from "@/components/BackgroundGuide";
 
@@ -9,6 +10,10 @@ export const metadata = guideMetadata("remove-background-from-logo", "Logo Backg
 export default function Page() {
   return (
     <BackgroundGuide title={title} intro={intro} uploadLabel="Upload Logo">
+      <BackgroundExample image="crustpunks-wordmark" label="CrustPunks logo before and after background removal" wide
+        before="White CrustPunks wordmark cropped from the black storefront header"
+        after="The white CrustPunks wordmark after removing the black backdrop, shown over dark slate with a preview watermark"
+        note="We cropped the wordmark from the CrustPunks header and ran it through the tool. The dark slate behind the result is a page color. Zoom in around the distressed edges to check that the texture you want is still intact." />
       <section>
         <h2>How to make a logo background transparent</h2>
         <ol>
