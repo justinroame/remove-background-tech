@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
 import { getUserFromRequest } from "@/lib/serverAuth";
-import { db } from "@/db";
-import { credits } from "@/db/schema";
-import { addCredits, syncUserTotalCredits } from "@/lib/credits";
 import { getStripe } from "@/lib/stripe";
+import { fulfillCreditCheckout } from "@/lib/stripeCredits";
 
 export async function POST(req: Request) {
   try {
@@ -15,36 +12,17 @@ export async function POST(req: Request) {
     const sessionId = String(body?.sessionId || "").trim();
     if (!sessionId) return NextResponse.json({ error: "MISSING_SESSION_ID" }, { status: 400 });
 
-    const stripe = getStripe();
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
-    const metaUserId = Number(session.metadata?.userId || 0);
-    const purchasedCredits = Number(session.metadata?.credits || 0);
-    const source = `STRIPE_SESSION:${session.id}`;
-
-    if (metaUserId !== user.id) return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
-    if (session.payment_status !== "paid") return NextResponse.json({ error: "PAYMENT_NOT_COMPLETE" }, { status: 409 });
-
-    const [existing] = await db
-      .select({ id: credits.id })
-      .from(credits)
-      .where(and(eq(credits.userId, user.id), eq(credits.source, source)))
-      .limit(1);
-
-    if (!existing) {
-      if (!Number.isFinite(purchasedCredits) || purchasedCredits <= 0) {
-        return NextResponse.json({ error: "INVALID_CREDIT_METADATA" }, { status: 400 });
-      }
-
-      await addCredits({
-        userId: user.id,
-        amount: purchasedCredits,
-        source,
-        daysValid: 365,
-      });
+    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    if (Number(session.metadata?.userId) !== user.id) {
+      return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+    }
+    if (session.payment_status !== "paid") {
+      return NextResponse.json({ error: "PAYMENT_NOT_COMPLETE" }, { status: 409 });
     }
 
-    const total = await syncUserTotalCredits(user.id);
-    return NextResponse.json({ success: true, total, alreadyApplied: Boolean(existing) });
+    const result = await fulfillCreditCheckout(session, user.id);
+    if (!result) return NextResponse.json({ error: "INVALID_CREDIT_METADATA" }, { status: 400 });
+    return NextResponse.json({ success: true, ...result });
   } catch (err) {
     console.error("Finalize checkout error:", err);
     return NextResponse.json({ error: "FINALIZE_FAILED" }, { status: 500 });

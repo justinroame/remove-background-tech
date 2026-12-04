@@ -5,8 +5,11 @@ import Link from "next/link";
 
 export default function LoginPage() {
   const [checkoutCredits, setCheckoutCredits] = useState("");
+  const [welcome, setWelcome] = useState(false);
   useEffect(() => {
-    const credits = new URLSearchParams(window.location.search).get("credits");
+    const params = new URLSearchParams(window.location.search);
+    setWelcome(params.get("welcome") === "1");
+    const credits = params.get("credits");
     if (credits && /^\d{1,3}$/.test(credits)) setCheckoutCredits(credits);
   }, []);
 
@@ -32,7 +35,7 @@ export default function LoginPage() {
     }
 
     // hard navigation ensures cookie is applied
-    window.location.href = checkoutCredits ? `/pricing?credits=${checkoutCredits}` : "/";
+    window.location.href = welcome ? "/pricing?welcome=1" : checkoutCredits ? `/pricing?credits=${checkoutCredits}` : "/";
   }
 
   return (
@@ -70,7 +73,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-sm">
           Don’t have an account?{" "}
-          <Link href={checkoutCredits ? `/auth/signup?credits=${checkoutCredits}` : "/auth/signup"} className="text-blue-600 hover:underline">
+          <Link href={welcome ? "/auth/signup?welcome=1" : checkoutCredits ? `/auth/signup?credits=${checkoutCredits}` : "/auth/signup"} className="text-blue-600 hover:underline">
             Sign up
           </Link>
         </p>

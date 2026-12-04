@@ -23,6 +23,8 @@ export default function PricingInner() {
   const [selectedCredits, setSelectedCredits] = useState<number>(5);
   const [checkoutError, setCheckoutError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [offerEndsAt, setOfferEndsAt] = useState(0);
+  const [offerTime, setOfferTime] = useState(0);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -51,7 +53,11 @@ export default function PricingInner() {
           return;
         }
 
-        track("checkout_confirmed", { credits: Number(data?.credits) || null });
+        const analyticsKey = `checkout-confirmed:${sessionId}`;
+        if (!sessionStorage.getItem(analyticsKey)) {
+          track("checkout_confirmed");
+          sessionStorage.setItem(analyticsKey, "1");
+        }
         window.dispatchEvent(new Event("credits-updated"));
         window.dispatchEvent(new Event("auth-changed"));
         router.replace("/editor");
@@ -61,36 +67,60 @@ export default function PricingInner() {
     })();
   }, [router, searchParams]);
 
+  useEffect(() => {
+    if (searchParams.get("success") === "1") return;
+    let active = true;
+    fetch("/api/welcome-offer", { method: "POST" })
+      .then(res => res.json())
+      .then(offer => {
+        if (!active || !offer.available) return;
+        const remaining = Math.max(0, offer.deadline - offer.now);
+        setOfferTime(remaining);
+        setOfferEndsAt(Date.now() + remaining);
+        track("welcome_offer_viewed");
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!offerEndsAt) return;
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, offerEndsAt - Date.now());
+      setOfferTime(remaining);
+      if (!remaining) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [offerEndsAt]);
+
   const selected = useMemo(
     () => CREDIT_OPTIONS.find((o) => o.credits === selectedCredits) ?? CREDIT_OPTIONS[0],
     [selectedCredits]
   );
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (welcome = false) => {
     setCheckoutError("");
     setLoading(true);
     try {
       const res = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          credits: selectedCredits,
-          mode: "payment",
-        }),
+        body: JSON.stringify(welcome ? { offer: "welcome" } : { credits: selectedCredits }),
       });
 
       if (res.status === 401) {
-        router.push(`/auth/login?credits=${selectedCredits}`);
+        router.push(welcome ? "/auth/login?welcome=1" : `/auth/login?credits=${selectedCredits}`);
         return;
       }
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.url) {
+        if (welcome && [409, 410].includes(res.status)) setOfferTime(0);
         setCheckoutError(data?.error || "Unable to start checkout. Please try again.");
         return;
       }
 
-      track("checkout_started", { credits: selectedCredits });
+      track("checkout_started", { credits: welcome ? 15 : selectedCredits, offer: welcome });
       window.location.href = data.url;
     } catch {
       setCheckoutError("Unable to start checkout. Please try again.");
@@ -106,6 +136,18 @@ export default function PricingInner() {
           {checkoutError && <p role="alert" className="mb-4 text-red-700">{checkoutError}</p>}
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Buy Credits</h1>
           <p className="mt-2 text-slate-600">Each credit downloads one PNG without the watermark. One-time purchase.</p>
+
+          {offerTime > 0 && (
+            <section aria-labelledby="welcome-offer" className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+              <h2 id="welcome-offer" className="text-xl font-semibold text-slate-900">First purchase offer</h2>
+              <p className="mt-2 text-2xl font-bold text-blue-900">15 credits for $5</p>
+              <p className="mt-1 text-sm text-slate-700">Regular price $9. Start checkout within {Math.floor(Math.ceil(offerTime / 1000) / 60)}:{String(Math.ceil(offerTime / 1000) % 60).padStart(2, "0")}.</p>
+              <button type="button" onClick={() => handleCheckout(true)} disabled={loading}
+                className="mt-4 w-full rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
+                Get 15 credits for $5
+              </button>
+            </section>
+          )}
 
           <div className="mt-8 space-y-3">
             <label htmlFor="credit-pack" className="block text-sm font-medium text-slate-700">
@@ -133,7 +175,7 @@ export default function PricingInner() {
           </div>
 
           <button
-            onClick={handleCheckout}
+            onClick={() => handleCheckout()}
             disabled={loading}
             className="mt-7 w-full rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >

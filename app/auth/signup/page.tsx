@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 
 export default function SignupPage() {
   const [checkoutCredits, setCheckoutCredits] = useState("");
+  const [welcome, setWelcome] = useState(false);
   useEffect(() => {
-    const credits = new URLSearchParams(window.location.search).get("credits");
+    const params = new URLSearchParams(window.location.search);
+    setWelcome(params.get("welcome") === "1");
+    const credits = params.get("credits");
     if (credits && /^\d{1,3}$/.test(credits)) setCheckoutCredits(credits);
   }, []);
 
@@ -31,7 +34,7 @@ export default function SignupPage() {
     }
 
     // cookie already set → full redirect
-    window.location.href = checkoutCredits ? `/pricing?credits=${checkoutCredits}` : "/";
+    window.location.href = welcome ? "/pricing?welcome=1" : checkoutCredits ? `/pricing?credits=${checkoutCredits}` : "/";
   }
 
   return (
@@ -72,7 +75,7 @@ export default function SignupPage() {
 
         <p className="text-center text-gray-600 mt-6">
           Already have an account?{" "}
-          <a href={checkoutCredits ? `/auth/login?credits=${checkoutCredits}` : "/auth/login"} className="text-blue-600 hover:underline">
+          <a href={welcome ? "/auth/login?welcome=1" : checkoutCredits ? `/auth/login?credits=${checkoutCredits}` : "/auth/login"} className="text-blue-600 hover:underline">
             Log in
           </a>
         </p>

@@ -1,3 +1,5 @@
+import { fulfillCreditCheckout } from "@/lib/stripeCredits";
+import { WELCOME_OFFER } from "@/lib/welcomeOffer";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { getStripe } from "@/lib/stripe";
@@ -32,7 +34,17 @@ export async function POST(req: Request) {
     );
   }
 
-  // handle event.type here
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object;
+    if (session.metadata?.offer === WELCOME_OFFER && session.payment_status === "paid") {
+      try {
+        const result = await fulfillCreditCheckout(session, Number(session.metadata.userId));
+        if (!result) return NextResponse.json({ error: "Invalid credit purchase" }, { status: 400 });
+      } catch {
+        return NextResponse.json({ error: "Unable to fulfill purchase" }, { status: 500 });
+      }
+    }
+  }
 
   return NextResponse.json({ received: true });
 }

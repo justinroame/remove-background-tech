@@ -2,6 +2,7 @@
 
 import { track } from "@vercel/analytics/react";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export default function EditorContent() {
   const [bgStyle, setBgStyle] = useState<BgStyle>("none");
   const [loading, setLoading] = useState(false);
   const [replaceError, setReplaceError] = useState<string | null>(null);
+  const [showWelcomeLink, setShowWelcomeLink] = useState(false);
   const [download, setDownload] = useState<{ url: string; filename: string } | null>(null);
 
   useEffect(() => {
@@ -79,6 +81,16 @@ export default function EditorContent() {
       const png = await preparePng(image.preview, bgStyle);
       downloadPng(png, "background-removed-preview.png");
       track("image_download_started", { type: "preview" });
+      if (image.ticket) {
+        try {
+          if (!sessionStorage.getItem("rb_first_preview")) {
+            sessionStorage.setItem("rb_first_preview", "1");
+            setShowWelcomeLink(true);
+          }
+        } catch {
+          setShowWelcomeLink(true);
+        }
+      }
     } catch {
       setReplaceError("Unable to prepare the download. Please try again.");
     } finally {
@@ -172,6 +184,14 @@ export default function EditorContent() {
         </p>
       )}
 
+      {showWelcomeLink && (
+        <div className="mx-auto mt-4 flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3">
+          <p className="text-sm text-slate-800">Want a PNG without the watermark?</p>
+          <Link href="/pricing" className="rounded-md bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
+            See first-purchase offer
+          </Link>
+        </div>
+      )}
       <div className="flex justify-center px-6 py-8">
         <div className="flex gap-4 max-w-5xl w-full">
           <div>
