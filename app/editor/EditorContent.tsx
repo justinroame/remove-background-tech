@@ -27,6 +27,9 @@ export default function EditorContent() {
 
   useEffect(() => {
     void getEditorImage().then(setImage);
+    if (new URLSearchParams(window.location.search).get("background") === "white") {
+      setBgStyle("white");
+    }
   }, []);
 
   useEffect(() => {

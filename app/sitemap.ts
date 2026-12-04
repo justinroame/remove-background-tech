@@ -2,12 +2,13 @@ import type { MetadataRoute } from "next";
 
 const baseUrl = "https://remove-background.tech";
 const lastModified = new Date("2026-04-02T00:00:00.000Z");
+const libraryUpdated = new Date("2026-12-04T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${baseUrl}/`,
-      lastModified,
+      lastModified: libraryUpdated,
       changeFrequency: "daily",
       priority: 1,
     },
@@ -37,13 +38,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified,
+      lastModified: libraryUpdated,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/blog/transparent-png-maker`,
+      lastModified: libraryUpdated,
+    },
+    {
       url: `${baseUrl}/blog/how-to-remove-background-from-image`,
-      lastModified,
+      lastModified: libraryUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -67,7 +72,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog/remove-background-from-logo`,
-      lastModified,
+      lastModified: libraryUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -103,7 +108,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog/white-background-product-photos`,
-      lastModified,
+      lastModified: libraryUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },

@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "How to Remove Background from Image Online in 1 Click",
+  title: "How to Remove a Background from an Image",
+  alternates: { canonical: "https://remove-background.tech/blog/how-to-remove-background-from-image" },
   description:
     "Remove a background online in seconds and download a transparent PNG without Photoshop or complex editing software.",
 };
@@ -10,7 +11,7 @@ export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-4 py-12">
       <h1 className="text-4xl md:text-5xl font-bold mb-6">
-        How to Remove Background from Image Online in 1 Click
+        How to Remove a Background from an Image
       </h1>
 
       <div className="prose prose-lg max-w-none">
@@ -24,7 +25,7 @@ export default function Page() {
             href="/"
             className="inline-block bg-black text-white px-8 py-4 rounded-lg text-lg font-medium hover:bg-gray-800 transition"
           >
-            Remove Background Free
+            Try a Free Watermarked Preview
           </Link>
         </div>
 
@@ -39,7 +40,7 @@ export default function Page() {
           <li>Go to <Link href="/" className="underline">remove-background.tech</Link></li>
           <li>Upload your image</li>
           <li>Wait while the background is removed</li>
-          <li>Download your transparent PNG</li>
+          <li>Download a watermarked preview or use a credit to save the transparent PNG without the watermark.</li>
         </ol>
 
         <h2>When this works best</h2>
@@ -52,6 +53,7 @@ export default function Page() {
 
         <h2>Related guides</h2>
         <ul>
+          <li><Link href="/blog/transparent-png-maker" className="underline">Make and test a transparent PNG</Link></li>
           <li><Link href="/blog/remove-background-product-photos-etsy-shopify" className="underline">Removing backgrounds from product photos</Link></li>
           <li><Link href="/blog/remove-background-for-amazon-listings" className="underline">Removing backgrounds for Amazon listings</Link></li>
           <li><Link href="/blog/white-background-product-photos" className="underline">Making white background product photos</Link></li>
@@ -68,7 +70,7 @@ export default function Page() {
           </Link>
         </div>
 
-        <p className="text-sm text-gray-500 mt-16">Last updated: April 2, 2026</p>
+        <p className="text-sm text-gray-500 mt-16">Last updated: December 4, 2026</p>
       </div>
     </article>
   );

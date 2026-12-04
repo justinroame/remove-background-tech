@@ -17,7 +17,10 @@ const samples = [
   { name: "Watch", image: "watch-closeup" },
 ];
 
-export default function Home() {
+type UploaderProps = { embedded?: boolean; initialBackground?: "white"; uploadLabel?: string };
+
+export default function HomeUploader({ embedded = false, initialBackground, uploadLabel = "Upload Image" }: UploaderProps) {
+  const editorUrl = initialBackground === "white" ? "/editor?background=white" : "/editor";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -32,9 +35,9 @@ export default function Home() {
     try {
       await processEditorImage(file);
       if (!user) incrementGuestUpload();
-      router.push("/editor");
+      router.push(editorUrl);
     } catch (err: any) {
-        setError(err?.message || "Background removal failed");
+      setError(err?.message || "Background removal failed");
     } finally {
       setLoading(false);
     }
@@ -48,7 +51,7 @@ export default function Home() {
   async function handleSampleClick(image: string) {
     if (loading) return;
     await setEditorTransfer({ preview: `/demos/${image}.webp` });
-    router.push("/editor");
+    router.push(editorUrl);
   }
 
   function onDrop(e: React.DragEvent<HTMLDivElement>) {
@@ -62,9 +65,10 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F5F6]">
-      <main className="mx-auto max-w-4xl px-6 py-10 md:py-20">
+    <div className={embedded ? "my-8 rounded-2xl border border-slate-200 bg-slate-50" : "min-h-screen bg-[#F4F5F6]"}>
+      <div className={embedded ? "px-5 py-7" : "mx-auto max-w-4xl px-6 py-10 md:py-20"}>
         <div className="flex flex-col items-center text-center">
+          {!embedded && <>
           <div className="mb-6 flex justify-end w-full">
             <Sparkles className="size-8 text-yellow-500" />
           </div>
@@ -76,6 +80,7 @@ export default function Home() {
           </h1>
 
           <p className="text-gray-600 mb-6">Try any photo without an account. Download a watermarked PNG for free, or use one credit for a PNG without the watermark.</p>
+          </>}
 
           <div
             className="relative border-2 border-dashed border-gray-300 rounded-2xl p-8 mb-6 w-full max-w-lg bg-white hover:border-blue-500 transition cursor-pointer"
@@ -95,14 +100,14 @@ export default function Home() {
                   Processing…
                 </>
               ) : (
-                "Upload Image"
+                uploadLabel
               )}
             </Button>
           </div>
 
           {error && <p role="alert" className="text-red-600 mt-4">{error}</p>}
 
-          <div className="mt-10">
+          {!embedded && <div className="mt-10">
             <p className="text-sm font-medium text-gray-700 mb-3">No image? Try one of these:</p>
             <div className="flex gap-3 justify-center">
               {samples.map(({ name, image }) => (
@@ -115,14 +120,15 @@ export default function Home() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
-          <div className="mt-12 pt-8 border-t border-gray-200 text-xs text-gray-600">
-            <nav aria-label="Background removal guides" className="mb-4 flex flex-wrap justify-center gap-4">
-              <Link href="/blog" className="underline">Background removal guides</Link>
+          <div className={embedded ? "text-xs text-gray-600" : "mt-12 pt-8 border-t border-gray-200 text-xs text-gray-600"}>
+            {!embedded && <nav aria-label="Background removal guides" className="mb-4 flex flex-wrap justify-center gap-4">
+              <Link href="/blog" className="underline">Background Removal Library</Link>
+              <Link href="/blog/transparent-png-maker" className="underline">Transparent PNG maker</Link>
               <Link href="/blog/white-background-product-photos" className="underline">White backgrounds for product photos</Link>
               <Link href="/blog/remove-background-from-logo" className="underline">Transparent logos</Link>
-            </nav>
+            </nav>}
             <p>
               By uploading an image you agree to our{" "}
               <Link href="/legal" className="underline">
@@ -132,7 +138,7 @@ export default function Home() {
             </p>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,58 +1,38 @@
 import Link from "next/link";
+import { BackgroundGuide, guideMetadata } from "@/components/BackgroundGuide";
 
-export const metadata = {
-  title: "How to Remove a Background from a Logo",
-  description:
-    "Turn a logo into a transparent PNG for websites, merch, social graphics, and product packaging.",
-};
+const title = "Logo Background Remover";
+const intro = "Turn a logo on a solid or colored background into a transparent PNG. Check the letters and fine edges in a free watermarked preview before downloading a clean copy.";
+
+export const metadata = guideMetadata("remove-background-from-logo", "Logo Background Remover | Make a Logo Transparent", intro);
 
 export default function Page() {
   return (
-    <article className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-4xl md:text-5xl font-bold mb-6">
-        How to Remove a Background from a Logo
-      </h1>
-
-      <p className="text-xl text-gray-600 mb-8">
-        If you have a logo on a white or colored background and need a transparent PNG, you can usually fix it in a few seconds without opening a full design app.
-      </p>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-8 my-10 text-center">
-        <Link href="/" className="inline-block bg-black text-white px-10 py-5 rounded-xl text-xl font-bold">
-          Remove Logo Background Now
-        </Link>
-      </div>
-
-      <h2 className="text-2xl font-bold mt-12 mb-4">Why transparent logos matter</h2>
-      <ul className="list-disc pl-6 space-y-2">
-        <li>Websites and headers</li>
-        <li>Canva and social graphics</li>
-        <li>Merch and print files</li>
-        <li>Product packaging and brand assets</li>
-      </ul>
-
-      <h2 className="text-2xl font-bold mt-12 mb-4">How to do it</h2>
-      <ol className="list-decimal pl-6 space-y-2">
-        <li>Upload your logo file</li>
-        <li>Let the tool remove the background</li>
-        <li>Download the transparent PNG</li>
-      </ol>
-
-      <p className="mt-6">
-        This works especially well when you have a flat logo on a plain background and just need a quick clean version for web or marketing use.
-      </p>
-
-      <h2 className="text-2xl font-bold mt-12 mb-4">Related guides</h2>
-      <ul className="list-disc pl-6 space-y-2">
-        <li><Link href="/blog/remove-background-without-photoshop" className="underline">How to remove backgrounds without Photoshop</Link></li>
-        <li><Link href="/blog/remove-background-tech-vs-pixlr-background-remover" className="underline">Remove-Background.Tech vs Pixlr Background Remover</Link></li>
-      </ul>
-
-      <div className="text-center my-16">
-        <Link href="/" className="inline-block bg-black text-white px-10 py-5 rounded-xl text-xl font-bold">
-          Make Logo Transparent Free
-        </Link>
-      </div>
-    </article>
+    <BackgroundGuide title={title} intro={intro} uploadLabel="Upload Logo">
+      <section>
+        <h2>How to make a logo background transparent</h2>
+        <ol>
+          <li>Use the largest, clearest version of your logo you have. Leave space around the mark if the original is tightly cropped.</li>
+          <li>Upload it and keep <strong>Transparent background</strong> selected in the editor.</li>
+          <li>Try the white and black background controls to spot halos and check the holes inside letters. Switch back to <strong>Transparent background</strong> before saving.</li>
+          <li>Download the watermarked preview or use one credit for the clean PNG.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Keep white lettering and fine details</h2>
+        <p>White parts of a logo can blend into a white background, especially after a screenshot has been compressed. If thin strokes or lettering disappear, try a sharper original with better contrast. If you already have a transparent PNG or the original vector artwork, start with that file for your website or print job.</p>
+      </section>
+      <section>
+        <h2>PNG or SVG for a logo?</h2>
+        <p>PNG is useful when you need a transparent raster image for a site, slide, or social graphic. Use the original SVG when you need the mark to stay sharp at very different sizes. Background removal creates a PNG cutout and does not turn a raster image into a vector.</p>
+      </section>
+      <section>
+        <h2>Related guides</h2>
+        <ul>
+          <li><Link href="/blog/transparent-png-maker">Transparent PNG maker and transparency checks</Link></li>
+          <li><Link href="/blog/how-to-remove-background-from-image">How to remove a background from an image</Link></li>
+        </ul>
+      </section>
+    </BackgroundGuide>
   );
 }
