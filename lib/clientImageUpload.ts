@@ -106,17 +106,13 @@ export async function processEditorImage(file: File) {
 
   const data = await res.json().catch(() => ({}));
 
-  if (!res.ok || !data?.clean) {
+  if (!res.ok || !data?.preview || !data?.ticket) {
     track("background_removal_failed", { status: res.status });
     throw new Error(data?.error || "Background removal failed");
   }
 
-  const imageUrl = URL.createObjectURL(normalized);
-  setEditorTransfer(imageUrl, data.clean);
+  const image = { preview: data.preview as string, ticket: data.ticket as string };
+  await setEditorTransfer(image);
   track("background_removal_succeeded");
-
-  return {
-    cleanImage: data.clean as string,
-    originalImage: imageUrl,
-  };
+  return image;
 }

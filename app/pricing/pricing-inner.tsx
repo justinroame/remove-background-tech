@@ -105,7 +105,7 @@ export default function PricingInner() {
         <div className="rounded-3xl bg-white p-8 shadow-xl border border-slate-100">
           {checkoutError && <p role="alert" className="mb-4 text-red-700">{checkoutError}</p>}
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Buy Credits</h1>
-          <p className="mt-2 text-slate-600">Choose a credit pack and checkout instantly. No subscription.</p>
+          <p className="mt-2 text-slate-600">Each credit downloads one PNG without the watermark. One-time purchase.</p>
 
           <div className="mt-8 space-y-3">
             <label htmlFor="credit-pack" className="block text-sm font-medium text-slate-700">

@@ -8,7 +8,14 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/lib/useUser";
 import { incrementGuestUpload } from "@/lib/guestLimit";
 import { processEditorImage } from "@/lib/clientImageUpload";
-import { clearEditorTransfer } from "@/lib/editorTransfer";
+import { setEditorTransfer } from "@/lib/editorTransfer";
+
+const samples = [
+  { name: "Portrait", image: "woman-in-pink-dress" },
+  { name: "Phone", image: "iphone-product" },
+  { name: "Sports car", image: "silver-sports-car" },
+  { name: "Watch", image: "watch-closeup" },
+];
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -17,18 +24,17 @@ export default function Home() {
   const { user } = useUser();
 
   async function handleFile(file: File) {
+    if (loading) return;
 
     setError(null);
     setLoading(true);
-    clearEditorTransfer();
 
     try {
       await processEditorImage(file);
       if (!user) incrementGuestUpload();
       router.push("/editor");
     } catch (err: any) {
-      clearEditorTransfer();
-      setError(err?.message || "Background removal failed");
+        setError(err?.message || "Background removal failed");
     } finally {
       setLoading(false);
     }
@@ -39,15 +45,10 @@ export default function Home() {
     if (file) handleFile(file);
   }
 
-  async function handleSampleClick(imagePath: string) {
-    try {
-      const response = await fetch(imagePath);
-      const blob = await response.blob();
-      const file = new File([blob], "sample.jpg", { type: blob.type });
-      handleFile(file);
-    } catch {
-      setError("Failed to load sample image");
-    }
+  async function handleSampleClick(image: string) {
+    if (loading) return;
+    await setEditorTransfer({ preview: `/demos/${image}.webp` });
+    router.push("/editor");
   }
 
   function onDrop(e: React.DragEvent<HTMLDivElement>) {
@@ -74,7 +75,7 @@ export default function Home() {
             <span className="text-blue-600">remove the background</span>
           </h1>
 
-          <p className="text-gray-600 mb-6">Upload a photo and download a clean transparent PNG for product photos, logos, and ecommerce images.</p>
+          <p className="text-gray-600 mb-6">Try any photo without an account. Download a watermarked PNG for free, or use one credit for a PNG without the watermark.</p>
 
           <div
             className="relative border-2 border-dashed border-gray-300 rounded-2xl p-8 mb-6 w-full max-w-lg bg-white hover:border-blue-500 transition cursor-pointer"
@@ -99,21 +100,20 @@ export default function Home() {
             </Button>
           </div>
 
-          {error && <p className="text-red-600 mt-4">{error}</p>}
+          {error && <p role="alert" className="text-red-600 mt-4">{error}</p>}
 
           <div className="mt-10">
             <p className="text-sm font-medium text-gray-700 mb-3">No image? Try one of these:</p>
             <div className="flex gap-3 justify-center">
-              {["/woman-in-pink-dress.jpg", "/iphone-product.jpg", "/silver-sports-car.jpg", "/watch-closeup.jpg"].map(
-                (src) => (
-                  <img
-                    key={src}
-                    src={src}
-                    className="size-16 rounded-xl object-cover cursor-pointer hover:ring-4 hover:ring-blue-300"
-                    onClick={() => handleSampleClick(src)}
-                  />
-                )
-              )}
+              {samples.map(({ name, image }) => (
+                <button key={image} type="button" disabled={loading}
+                  aria-label={`Try the ${name.toLowerCase()} example`}
+                  className="rounded-xl hover:ring-4 hover:ring-blue-300 focus-visible:ring-4 focus-visible:ring-blue-500"
+                  onClick={() => handleSampleClick(image)}
+                >
+                  <img src={`/${image}.jpg`} alt="" className="size-16 rounded-xl object-cover" />
+                </button>
+              ))}
             </div>
           </div>
 

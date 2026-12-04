@@ -89,28 +89,12 @@ export async function removeBackground(file: File) {
     throw err;
   }
 
-  if (output instanceof ReadableStream) {
-    const pngBuffer = await streamToBuffer(output);
-    const pngBase64 = pngBuffer.toString("base64");
-
-    return {
-      clean: `data:image/png;base64,${pngBase64}`,
-    };
-  }
-
-  if (Array.isArray(output) && output[0] instanceof ReadableStream) {
-    const pngBuffer = await streamToBuffer(output[0]);
-    const pngBase64 = pngBuffer.toString("base64");
-
-    return {
-      clean: `data:image/png;base64,${pngBase64}`,
-    };
-  }
-
+  if (output instanceof ReadableStream) return streamToBuffer(output);
+  if (Array.isArray(output) && output[0] instanceof ReadableStream) return streamToBuffer(output[0]);
   if (typeof output === "string") {
-    return { clean: output };
+    const result = await fetch(output);
+    if (result.ok) return Buffer.from(await result.arrayBuffer());
   }
 
-  console.error("Unexpected Replicate output:", output);
   throw new Error("Image processing failed. Please try another image.");
 }

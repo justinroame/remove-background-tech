@@ -98,11 +98,13 @@ export async function addCredits(options: {
  * to avoid race conditions when multiple requests hit at once.
  */
 export async function consumeCredits(userId: number, count: number) {
-  if (!Number.isFinite(count) || count <= 0) {
+  if (!Number.isSafeInteger(count) || count <= 0) {
     throw new Error("Count must be > 0");
   }
 
   return db.transaction(async (tx) => {
+    const [account] = await tx.select({ balance: users.totalCredits })
+      .from(users).where(eq(users.id, userId)).for("update");
     const now = new Date();
 
     // 1. Load active batches in this transaction
@@ -121,7 +123,12 @@ export async function consumeCredits(userId: number, count: number) {
     const available = batches.reduce((sum, b) => sum + b.amount, 0);
 
     if (available < count) {
-      throw new Error("Not enough credits");
+      const [history] = await tx.select({ id: credits.id }).from(credits)
+        .where(eq(credits.userId, userId)).limit(1);
+      if (history || !account || account.balance < count) throw new Error("Not enough credits");
+      const total = account.balance - count;
+      await tx.update(users).set({ totalCredits: total }).where(eq(users.id, userId));
+      return { success: true, total };
     }
 
     // 2. Walk batches and deduct credits FIFO

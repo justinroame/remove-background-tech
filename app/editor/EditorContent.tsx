@@ -6,13 +6,9 @@ import { useRouter } from "next/navigation";
 import { Download, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/lib/useUser";
-import { getEditorClean } from "@/lib/editorTransfer";
+import { getEditorImage, type EditorImage } from "@/lib/editorTransfer";
 import { processEditorImage } from "@/lib/clientImageUpload";
-import {
-  MAX_GUEST_PREVIEW_DOWNLOADS,
-  getGuestPreviewDownloadCount,
-  incrementGuestPreviewDownloadCount,
-} from "@/app/lib/guestPreviewLimit";
+
 
 type BgStyle = "none" | "white" | "black";
 
@@ -21,19 +17,25 @@ export default function EditorContent() {
   const { user } = useUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [cleanImage, setCleanImage] = useState<string | null>(null);
+  const [image, setImage] = useState<EditorImage>();
   const [bgStyle, setBgStyle] = useState<BgStyle>("none");
   const [loading, setLoading] = useState(false);
   const [replaceError, setReplaceError] = useState<string | null>(null);
+  const [download, setDownload] = useState<{ url: string; filename: string } | null>(null);
 
   useEffect(() => {
-    setCleanImage(getEditorClean());
+    void getEditorImage().then(setImage);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (download) URL.revokeObjectURL(download.url);
+    };
+  }, [download]);
 
   async function preparePng(
     imageUrl: string,
-    background: BgStyle,
-    withWatermark = false
+    background: BgStyle
   ) {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -51,21 +53,8 @@ export default function EditorContent() {
 
     ctx.drawImage(img, 0, 0);
 
-    if (withWatermark) {
-      const watermarkText = "remove-background.tech";
-      const fontSize = Math.max(20, Math.round(canvas.width / 24));
-      ctx.font = `700 ${fontSize}px Inter, Arial, sans-serif`;
-      ctx.fillStyle = "rgba(255,255,255,0.72)";
-      ctx.strokeStyle = "rgba(0,0,0,0.55)";
-      ctx.lineWidth = Math.max(2, Math.round(fontSize / 14));
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.strokeText(watermarkText, canvas.width / 2, canvas.height / 2);
-      ctx.fillText(watermarkText, canvas.width / 2, canvas.height / 2);
-    }
-
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
-    if (!blob) throw new Error("Unable to prepare the download.");;
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Unable to prepare the download.");
 
     return blob;
   }
@@ -75,26 +64,20 @@ export default function EditorContent() {
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
+    a.hidden = true;
+    document.body.appendChild(a);
+    setDownload({ url, filename });
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
   }
 
   const handlePreviewDownload = async () => {
-    if (!cleanImage || loading) return;
-
-    if (!user) {
-      const count = getGuestPreviewDownloadCount();
-      if (count >= MAX_GUEST_PREVIEW_DOWNLOADS) {
-        router.push("/pricing");
-        return;
-      }
-    }
+    if (!image || loading) return;
 
     setLoading(true);
     try {
-      const png = await preparePng(cleanImage, bgStyle, true);
+      const png = await preparePng(image.preview, bgStyle);
       downloadPng(png, "background-removed-preview.png");
-      if (!user) incrementGuestPreviewDownloadCount();
       track("image_download_started", { type: "preview" });
     } catch {
       setReplaceError("Unable to prepare the download. Please try again.");
@@ -104,22 +87,25 @@ export default function EditorContent() {
   };
 
   const handleCleanDownload = async () => {
+    if (!image?.ticket || loading) return;
     if (!user) {
-      router.push("/auth/signup");
+      router.push("/auth/signup?credits=5");
       return;
     }
-
-    if (!cleanImage || loading) return;
 
     setLoading(true);
 
     try {
-      const png = await preparePng(cleanImage, bgStyle);
-      const res = await fetch("/api/credits/consume", {
+      const res = await fetch("/api/image-export", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ count: 1 }),
+        body: JSON.stringify({ ticket: image.ticket, background: bgStyle }),
       });
+
+      if (res.status === 401) {
+        router.push("/auth/login?credits=5");
+        return;
+      }
 
       if (res.status === 402) {
         router.push("/pricing");
@@ -127,11 +113,12 @@ export default function EditorContent() {
       }
 
       if (!res.ok) {
-        alert("Unable to process credits.");
+        const data = await res.json().catch(() => null);
+        setReplaceError(data?.error || "Unable to download the PNG.");
         return;
       }
 
-      downloadPng(png, "background-removed.png");
+      downloadPng(await res.blob(), "background-removed.png");
       track("image_download_started", { type: "clean" });
       window.dispatchEvent(new Event("credits-updated"));
       window.dispatchEvent(new Event("auth-changed"));
@@ -149,8 +136,9 @@ export default function EditorContent() {
     setLoading(true);
 
     try {
-      const { cleanImage: nextCleanImage } = await processEditorImage(file);
-      setCleanImage(nextCleanImage);
+      const nextImage = await processEditorImage(file);
+      setImage(nextImage);
+      setDownload(null);
     } catch (err: any) {
       setReplaceError(err?.message || "Background removal failed");
     } finally {
@@ -164,22 +152,31 @@ export default function EditorContent() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F6]">
-      <div className="sticky top-0 bg-white border-b px-6 py-4 flex justify-end gap-3">
-        <Button onClick={handlePreviewDownload} disabled={loading} variant="outline">
+      <div className="sticky top-0 bg-white border-b px-6 py-4 flex flex-wrap justify-end gap-3">
+        <Button onClick={handlePreviewDownload} disabled={loading || !image} variant="outline">
           <Download className="mr-2 size-4" />
-          {loading ? "Processing…" : "Download Preview"}
+          {loading ? "Processing…" : "Download Free Preview"}
         </Button>
-        <Button onClick={handleCleanDownload} disabled={loading} className="bg-blue-600 text-white">
+        {image?.ticket && <Button onClick={handleCleanDownload} disabled={loading} className="bg-blue-600 text-white">
           <Download className="mr-2 size-4" />
-          {loading ? "Processing…" : "Download Clean"}
-        </Button>
+          {loading ? "Processing…" : "Download Without Watermark"}
+        </Button>}
       </div>
+
+      {download && (
+        <p role="status" className="pt-4 text-center text-sm">
+          If your download didn’t start,{" "}
+          <a className="font-medium text-blue-700 underline" href={download.url} download={download.filename}>
+            save the PNG
+          </a>.
+        </p>
+      )}
 
       <div className="flex justify-center px-6 py-8">
         <div className="flex gap-4 max-w-5xl w-full">
           <div>
             <div className={`rounded-xl shadow-lg p-4 border ${previewBgClass}`}>
-              {cleanImage && <img src={cleanImage} className="max-h-[65vh] object-contain" alt="Edited image" />}
+              {image && <img src={image.preview} className="max-h-[65vh] object-contain" alt="Edited image" />}
             </div>
 
             <div
@@ -198,7 +195,8 @@ export default function EditorContent() {
                 }}
               />
             </div>
-            {replaceError && <p className="mt-3 text-sm text-red-600">{replaceError}</p>}
+            {image && <p className="mt-2 text-sm text-gray-600">{image.ticket ? "Free previews have a watermark. A clean PNG uses one credit." : "Upload your own image to download it without a watermark."}</p>}
+            {replaceError && <p role="alert" className="mt-3 text-sm text-red-600">{replaceError}</p>}
           </div>
 
           <div className="flex flex-col gap-3 pt-2">
