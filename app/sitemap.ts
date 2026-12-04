@@ -59,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog/best-background-remover-2025`,
-      lastModified,
+      lastModified: libraryUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },
