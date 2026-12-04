@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function SignupPage() {
+  const [checkoutCredits, setCheckoutCredits] = useState("");
+  useEffect(() => {
+    const credits = new URLSearchParams(window.location.search).get("credits");
+    if (credits && /^\d{1,3}$/.test(credits)) setCheckoutCredits(credits);
+  }, []);
+
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -25,7 +31,7 @@ export default function SignupPage() {
     }
 
     // cookie already set → full redirect
-    window.location.href = "/";
+    window.location.href = checkoutCredits ? `/pricing?credits=${checkoutCredits}` : "/";
   }
 
   return (
@@ -66,7 +72,7 @@ export default function SignupPage() {
 
         <p className="text-center text-gray-600 mt-6">
           Already have an account?{" "}
-          <a href="/auth/login" className="text-blue-600 hover:underline">
+          <a href={checkoutCredits ? `/auth/login?credits=${checkoutCredits}` : "/auth/login"} className="text-blue-600 hover:underline">
             Log in
           </a>
         </p>

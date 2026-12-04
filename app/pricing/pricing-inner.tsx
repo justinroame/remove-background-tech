@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { track } from "@vercel/analytics/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type CreditOption = {
@@ -20,10 +21,16 @@ const CREDIT_OPTIONS: CreditOption[] = [
 
 export default function PricingInner() {
   const [selectedCredits, setSelectedCredits] = useState<number>(5);
+  const [checkoutError, setCheckoutError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const credits = Number(searchParams.get("credits"));
+    if (CREDIT_OPTIONS.some(option => option.credits === credits)) setSelectedCredits(credits);
+  }, [searchParams]);
 
   useEffect(() => {
     const success = searchParams.get("success");
@@ -44,6 +51,7 @@ export default function PricingInner() {
           return;
         }
 
+        track("checkout_confirmed", { credits: Number(data?.credits) || null });
         window.dispatchEvent(new Event("credits-updated"));
         window.dispatchEvent(new Event("auth-changed"));
         router.replace("/editor");
@@ -59,6 +67,7 @@ export default function PricingInner() {
   );
 
   const handleCheckout = async () => {
+    setCheckoutError("");
     setLoading(true);
     try {
       const res = await fetch("/api/create-checkout-session", {
@@ -70,13 +79,21 @@ export default function PricingInner() {
         }),
       });
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.url) {
-        alert(data?.error || "Unable to create checkout session");
+      if (res.status === 401) {
+        router.push(`/auth/login?credits=${selectedCredits}`);
         return;
       }
 
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.url) {
+        setCheckoutError(data?.error || "Unable to start checkout. Please try again.");
+        return;
+      }
+
+      track("checkout_started", { credits: selectedCredits });
       window.location.href = data.url;
+    } catch {
+      setCheckoutError("Unable to start checkout. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -86,6 +103,7 @@ export default function PricingInner() {
     <div className="min-h-screen bg-[#f6f8fb] px-4 py-12">
       <div className="mx-auto max-w-xl">
         <div className="rounded-3xl bg-white p-8 shadow-xl border border-slate-100">
+          {checkoutError && <p role="alert" className="mb-4 text-red-700">{checkoutError}</p>}
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Buy Credits</h1>
           <p className="mt-2 text-slate-600">Choose a credit pack and checkout instantly. No subscription.</p>
 

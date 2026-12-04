@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics/react";
 import imageCompression from "browser-image-compression";
 import { setEditorTransfer } from "@/lib/editorTransfer";
 
@@ -106,11 +107,13 @@ export async function processEditorImage(file: File) {
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok || !data?.clean) {
+    track("background_removal_failed", { status: res.status });
     throw new Error(data?.error || "Background removal failed");
   }
 
   const imageUrl = URL.createObjectURL(normalized);
   setEditorTransfer(imageUrl, data.clean);
+  track("background_removal_succeeded");
 
   return {
     cleanImage: data.clean as string,

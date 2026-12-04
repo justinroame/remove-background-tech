@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/adminSession";
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
@@ -6,6 +7,7 @@ import { users, credits } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 export async function POST() {
+  if (!isAdmin()) return Response.json({ error: "Unauthorized" }, { status: 401 });
   // Fix ALL users missing credit batches
   const rows = await db.select().from(users);
 

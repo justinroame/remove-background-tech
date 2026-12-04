@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { isAdmin, startAdminSession } from "@/lib/adminSession";
 // app/admin/page.tsx
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
@@ -6,19 +8,30 @@ import { desc } from "drizzle-orm";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const PASSWORD = "Poop4lifeyo!"; // Change this anytime
+export const metadata = { robots: { index: false, follow: false } };
+
+async function signIn(formData: FormData) {
+  "use server";
+  redirect(startAdminSession(formData.get("password")) ? "/admin" : "/admin?error=1");
+}
 
 export default async function AdminDashboard({
   searchParams,
 }: {
-  searchParams: { pass?: string };
+  searchParams: { error?: string };
 }) {
-  // Password protection
-  if (searchParams.pass !== PASSWORD) {
+  if (!isAdmin()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black text-white">
-        <h1 className="text-6xl font-black">Wrong password</h1>
-      </div>
+      <main className="mx-auto max-w-md p-8">
+        <h1 className="mb-4 text-2xl font-bold">Admin sign-in</h1>
+        {searchParams.error && <p role="alert">Unable to sign in.</p>}
+        <form action={signIn} className="space-y-4">
+          <label htmlFor="admin-password">Admin password</label>
+          <input id="admin-password" name="password" type="password" required
+            autoComplete="current-password" className="block w-full rounded border p-2" />
+          <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">Sign in</button>
+        </form>
+      </main>
     );
   }
 
@@ -85,7 +98,6 @@ export default async function AdminDashboard({
               min="1"
               className="px-6 py-4 bg-black border border-gray-700 rounded-xl text-white w-32"
             />
-            <input type="hidden" name="pass" value={PASSWORD} />
             <button
               type="submit"
               className="px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl font-bold hover:opacity-90 transition"

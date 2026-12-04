@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics/react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Plus } from "lucide-react";
@@ -21,7 +22,7 @@ export default function EditorContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [cleanImage, setCleanImage] = useState<string | null>(null);
-  const [bgStyle, setBgStyle] = useState<BgStyle>("white");
+  const [bgStyle, setBgStyle] = useState<BgStyle>("none");
   const [loading, setLoading] = useState(false);
   const [replaceError, setReplaceError] = useState<string | null>(null);
 
@@ -29,9 +30,8 @@ export default function EditorContent() {
     setCleanImage(getEditorClean());
   }, []);
 
-  async function drawAndDownload(
+  async function preparePng(
     imageUrl: string,
-    filename: string,
     background: BgStyle,
     withWatermark = false
   ) {
@@ -64,8 +64,13 @@ export default function EditorContent() {
       ctx.fillText(watermarkText, canvas.width / 2, canvas.height / 2);
     }
 
-    const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), "image/png"));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
+    if (!blob) throw new Error("Unable to prepare the download.");;
 
+    return blob;
+  }
+
+  function downloadPng(blob: Blob, filename: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -83,12 +88,16 @@ export default function EditorContent() {
         router.push("/pricing");
         return;
       }
-      incrementGuestPreviewDownloadCount();
     }
 
     setLoading(true);
     try {
-      await drawAndDownload(cleanImage, "background-removed-preview.png", bgStyle, true);
+      const png = await preparePng(cleanImage, bgStyle, true);
+      downloadPng(png, "background-removed-preview.png");
+      if (!user) incrementGuestPreviewDownloadCount();
+      track("image_download_started", { type: "preview" });
+    } catch {
+      setReplaceError("Unable to prepare the download. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -105,6 +114,7 @@ export default function EditorContent() {
     setLoading(true);
 
     try {
+      const png = await preparePng(cleanImage, bgStyle);
       const res = await fetch("/api/credits/consume", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -121,9 +131,12 @@ export default function EditorContent() {
         return;
       }
 
-      await drawAndDownload(cleanImage, "background-removed.png", bgStyle);
+      downloadPng(png, "background-removed.png");
+      track("image_download_started", { type: "clean" });
       window.dispatchEvent(new Event("credits-updated"));
       window.dispatchEvent(new Event("auth-changed"));
+    } catch {
+      setReplaceError("Unable to complete the download. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -189,9 +202,9 @@ export default function EditorContent() {
           </div>
 
           <div className="flex flex-col gap-3 pt-2">
-            <button onClick={() => setBgStyle("none")} className="h-14 w-14 border bg-[url('/checkerboard.png')] bg-cover" />
-            <button onClick={() => setBgStyle("white")} className="h-14 w-14 bg-white border" />
-            <button onClick={() => setBgStyle("black")} className="h-14 w-14 bg-black border" />
+            <button type="button" aria-label="Transparent background" aria-pressed={bgStyle === "none"} onClick={() => setBgStyle("none")} className="h-14 w-14 border bg-[url('/checkerboard.png')] bg-cover" />
+            <button type="button" aria-label="White background" aria-pressed={bgStyle === "white"} onClick={() => setBgStyle("white")} className="h-14 w-14 bg-white border" />
+            <button type="button" aria-label="Black background" aria-pressed={bgStyle === "black"} onClick={() => setBgStyle("black")} className="h-14 w-14 bg-black border" />
           </div>
         </div>
       </div>

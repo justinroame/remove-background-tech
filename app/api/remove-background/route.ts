@@ -1,4 +1,4 @@
-import { removeBackground } from "@/lib/removeBackground";
+import { ProcessingUnavailableError, removeBackground } from "@/lib/removeBackground";
 
 export const runtime = "nodejs";
 
@@ -14,7 +14,10 @@ export async function POST(req: Request) {
     const result = await removeBackground(file);
     return Response.json(result);
   } catch (err: any) {
-    console.error("API ERROR:", err);
+    if (err instanceof ProcessingUnavailableError) {
+      return Response.json({ error: err.message }, { status: 503 });
+    }
+    console.error("Background removal failed:", err?.name);
     return Response.json(
       { error: err?.message ?? "Background removal failed" },
       { status: 500 }

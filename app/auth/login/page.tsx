@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export default function LoginPage() {
+  const [checkoutCredits, setCheckoutCredits] = useState("");
+  useEffect(() => {
+    const credits = new URLSearchParams(window.location.search).get("credits");
+    if (credits && /^\d{1,3}$/.test(credits)) setCheckoutCredits(credits);
+  }, []);
+
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,7 +32,7 @@ export default function LoginPage() {
     }
 
     // hard navigation ensures cookie is applied
-    window.location.href = "/";
+    window.location.href = checkoutCredits ? `/pricing?credits=${checkoutCredits}` : "/";
   }
 
   return (
@@ -64,7 +70,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-sm">
           Don’t have an account?{" "}
-          <Link href="/auth/signup" className="text-blue-600 hover:underline">
+          <Link href={checkoutCredits ? `/auth/signup?credits=${checkoutCredits}` : "/auth/signup"} className="text-blue-600 hover:underline">
             Sign up
           </Link>
         </p>

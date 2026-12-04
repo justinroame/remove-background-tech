@@ -55,6 +55,12 @@ async function normalizeToInputDataUrl(file: File): Promise<string> {
   }
 }
 
+export class ProcessingUnavailableError extends Error {
+  constructor() {
+    super("Background removal is temporarily unavailable. Please try again later or contact support.");
+  }
+}
+
 export async function removeBackground(file: File) {
   if (!process.env.REPLICATE_API_TOKEN) {
     throw new Error("REPLICATE_API_TOKEN is not set");
@@ -72,8 +78,8 @@ export async function removeBackground(file: File) {
   } catch (err: any) {
     const msg = String(err?.message || "");
 
-    if (/quota/i.test(msg) || /payment required/i.test(msg) || /insufficient/i.test(msg)) {
-      throw new Error("Image processing quota reached. Please retry in a moment or contact support.");
+    if (/quota|payment required|insufficient|\b402\b/i.test(msg)) {
+      throw new ProcessingUnavailableError();
     }
 
     if (/cannot identify image file/i.test(msg) || /unsupported/i.test(msg)) {

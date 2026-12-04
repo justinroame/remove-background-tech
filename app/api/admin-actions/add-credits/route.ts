@@ -1,18 +1,17 @@
+import { isAdmin } from "@/lib/adminSession";
 // app/api/admin-actions/add-credits/route.ts
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 
-const PASSWORD = "Poop4lifeyo!";
 
 export async function POST(req: NextRequest) {
   const formData = await req.formData();
   const email = formData.get("email") as string;
   const amountStr = formData.get("amount") as string;
-  const pass = formData.get("pass") as string;
 
-  if (pass !== PASSWORD || !email || !amountStr) {
+  if (!isAdmin() || !email || !amountStr) {
     return new Response("Unauthorized", { status: 401 });
   }
 
