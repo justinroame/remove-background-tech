@@ -16,17 +16,17 @@ const blogPosts = [
   {
     slug: "best-background-remover-2025",
     title: "Why Choose Remove-Background.Tech? Compare Background Removers",
-    description: "Compare our one-time credits and no-account previews with remove.bg, Photoroom, and Canva.",
+    description: "Compare our one-time credits and no-account previews with Photoroom and Canva.",
   },
   {
     slug: "remove-bg-vs-photoroom-vs-remove-background-tech",
-    title: "remove.bg vs Photoroom vs Remove-Background.Tech",
-    description: "A clear comparison of speed, editing workflow, pricing, and who each tool is best for.",
+    title: "Remove Background After remove.bg",
+    description: "Compare Canva, Photoroom, and Remove-Background.Tech for transparent PNGs and product photos.",
   },
   {
     slug: "remove-background-tech-vs-remove-bg",
-    title: "Remove-Background.Tech vs remove.bg",
-    description: "Which tool is better for fast transparent PNGs, simple pricing, and everyday background removal?",
+    title: "A remove.bg Alternative for Transparent PNGs",
+    description: "See what changed when remove.bg moved to Canva and try a free watermarked preview.",
   },
   {
     slug: "remove-background-tech-vs-photoroom",

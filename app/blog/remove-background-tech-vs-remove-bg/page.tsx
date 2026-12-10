@@ -1,27 +1,27 @@
 import Link from "next/link";
+import { guideMetadata } from "@/components/BackgroundGuide";
 
-export const metadata = {
-  title: "Remove-Background.Tech vs remove.bg",
-  description:
-    "A practical comparison of Remove-Background.Tech and remove.bg for fast transparent PNGs, pricing clarity, and everyday background removal.",
-};
+const title = "A remove.bg Alternative for Transparent PNGs";
+const description = "Find out what changed when remove.bg moved to Canva and try a free watermarked preview. Download a clean PNG with one-time credits.";
+
+export const metadata = guideMetadata("remove-background-tech-vs-remove-bg", title, description);
 
 export default function Page() {
   return (
     <article className="max-w-4xl mx-auto px-4 py-12">
       <h1 className="text-4xl md:text-5xl font-bold mb-6">
-        Remove-Background.Tech vs remove.bg
+        {title}
       </h1>
 
       <p className="text-xl text-gray-600 mb-8">
-        Both tools are built for fast background removal, but they appeal to slightly different buyers. If you want a simple workflow and straightforward
-        pricing, Remove-Background.Tech is the cleaner fit. If you prefer a widely known tool you may already recognize, remove.bg is still a familiar option.
+        On December 1, 2026, the standalone remove.bg website closed and started sending visitors to Canva’s background remover.
+        Remove-Background.Tech lets you preview your own cutout without an account. Save a free watermarked PNG, or use one credit for a PNG without the watermark.
       </p>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-8 my-10 text-center">
         <p className="text-2xl font-semibold mb-4">Need a transparent PNG in a few clicks?</p>
         <Link href="/" className="inline-block bg-black text-white px-10 py-5 rounded-xl text-xl font-bold">
-          Try Remove-Background.Tech
+          Try a Free Watermarked Preview
         </Link>
       </div>
 
@@ -39,35 +39,31 @@ export default function Page() {
           <tbody>
             <tr>
               <td className="p-4 font-semibold">Remove-Background.Tech</td>
-              <td className="p-4">Fast simple cutouts</td>
-              <td className="p-4">Focused workflow and clear credit-based usage</td>
-              <td className="p-4">Less suited to people seeking a broader editing suite</td>
+              <td className="p-4">Individual product photos, logos, and cutouts</td>
+              <td className="p-4">Preview a photo without creating an account</td>
+              <td className="p-4">Free downloads have a watermark. The <Link href="/pricing" className="underline">starter pack</Link> is $3 for five clean PNGs.</td>
             </tr>
             <tr>
-              <td className="p-4 font-semibold">remove.bg</td>
-              <td className="p-4">Familiar branded background remover</td>
-              <td className="p-4">Easy to recognize and quick to test</td>
-              <td className="p-4">May feel less flexible if you want simpler pricing or alternative workflows</td>
+              <td className="p-4 font-semibold">Canva Background Remover</td>
+              <td className="p-4">Using a cutout in a larger design</td>
+              <td className="p-4">Continue editing with Canva’s design tools</td>
+              <td className="p-4">Canva requires sign-in before processing. Usage limits depend on the plan.</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h2 className="text-2xl font-bold mt-12 mb-4">When Remove-Background.Tech is the better fit</h2>
+      <h2 className="text-2xl font-bold mt-12 mb-4">Try it on your own image</h2>
       <ul className="list-disc pl-6 space-y-2">
-        <li>You mainly want a clean transparent PNG without extra editing steps</li>
-        <li>You need product images, logos, or quick marketing cutouts done fast</li>
-        <li>You prefer a tool centered on background removal instead of a larger creative suite</li>
+        <li>Use the <Link href="/blog/transparent-png-maker" className="underline">transparent PNG maker</Link> to check the edges of a cutout against light and dark colors.</li>
+        <li><Link href="/blog/white-background-product-photos" className="underline">Put a product photo on a white background</Link> and compare it with the original.</li>
+        <li><Link href="/blog/remove-background-from-logo" className="underline">Make a logo transparent</Link> and check that fine lettering and distress patterns survive the cutout.</li>
       </ul>
 
-      <h2 className="text-2xl font-bold mt-12 mb-4">When remove.bg may still make sense</h2>
+      <h2 className="text-2xl font-bold mt-12 mb-4">Where did remove.bg go?</h2>
       <p className="mb-4">
-        remove.bg can still be a reasonable pick if you already know the product, already use it in your workflow, or simply want to compare output quality on a few
-        sample images before choosing a tool long term.
-      </p>
-      <p className="mb-4">
-        For most people, the right decision comes down to friction. If one tool gets you from upload to download faster and with fewer pricing surprises, that usually
-        matters more than brand familiarity.
+        <a href="https://www.remove.bg/" className="underline">The old remove.bg homepage</a> now opens Canva’s tool.{" "}
+        <a href="https://www.canva.com/help/ai-tools-pages/" className="underline">Canva’s help guide</a> explains how to sign in, remove the background, and download or continue editing the result.
       </p>
 
       <h2 className="text-2xl font-bold mt-12 mb-4">Related comparisons and guides</h2>
@@ -80,7 +76,7 @@ export default function Page() {
 
       <div className="text-center my-16">
         <Link href="/" className="inline-block bg-black text-white px-10 py-5 rounded-xl text-xl font-bold">
-          Remove Background Free Now
+          Preview Your Image
         </Link>
       </div>
     </article>

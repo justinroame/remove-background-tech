@@ -6,14 +6,14 @@ const intro = "Try your own photo without signing up. Choose transparent, white,
 
 export const metadata = guideMetadata(
   "best-background-remover-2025",
-  "Background Remover Comparison | Remove-Background.Tech, remove.bg, Photoroom & Canva",
+  "Background Remover Comparison | Remove-Background.Tech, Photoroom & Canva",
   "Compare background removers by download options, pricing, and workflow. See when a one-time credit pack fits and when a larger photo editor is worth using.",
 );
 
 export default function Page() {
   return (
     <BackgroundGuide title={title} intro={intro} uploadLabel="Try Your Photo">
-      <p className="text-sm">We run Remove-Background.Tech. Competitor features below come from their published product and help pages, reviewed December 4, 2026.</p>
+      <p className="text-sm">We run Remove-Background.Tech. Competitor features below come from their published product and help pages, reviewed December 9, 2026.</p>
 
       <section>
         <h2>Choose by the job you need to do</h2>
@@ -33,11 +33,6 @@ export default function Page() {
                 <td className="px-4 py-3 align-top">Free previews have a watermark. Clean PNGs use one credit each. <Link href="/pricing">See credit packs</Link>.</td>
               </tr>
               <tr>
-                <th scope="row" className="px-4 py-3 align-top text-slate-900">remove.bg</th>
-                <td className="px-4 py-3 align-top">Quick image cutouts, with pay-as-you-go and subscription options.</td>
-                <td className="px-4 py-3 align-top">Free web previews go up to 0.25 megapixels. Check the terms for your intended use. <a href="https://www.remove.bg/pricing">remove.bg pricing</a>.</td>
-              </tr>
-              <tr>
                 <th scope="row" className="px-4 py-3 align-top text-slate-900">Photoroom</th>
                 <td className="px-4 py-3 align-top">Editing a catalog or applying the same background and styling to a batch of product photos.</td>
                 <td className="px-4 py-3 align-top">Batch editing and export limits depend on the plan. <a href="https://www.photoroom.com/pricing">Photoroom plans</a>.</td>
@@ -50,14 +45,15 @@ export default function Page() {
             </tbody>
           </table>
         </div>
+        <p className="mt-4">The standalone remove.bg website closed on December 1, 2026, and now opens Canva’s tool. See <Link href="/blog/remove-background-tech-vs-remove-bg">what changed and how to make a cutout after the move</Link>.</p>
       </section>
 
       <section>
         <h2>When our tool makes sense</h2>
         <ul>
           <li><strong>One image every so often.</strong> Check the actual cutout before paying. The regular starter pack is $3 for five clean PNG downloads, purchased once.</li>
-          <li><strong>A reusable product photo.</strong> Place the cutout on white for a catalog or choose transparency for a banner. You can switch to black to inspect light-colored edges.</li>
-          <li><strong>A logo you want to layer over a page.</strong> Save the result as a PNG and check it against the color it will sit on. Keep the original vector file for designs that need to scale.</li>
+          <li><strong>A reusable product photo.</strong> <Link href="/blog/white-background-product-photos">Place the cutout on white for a catalog</Link> or choose transparency for a banner. You can switch to black to inspect light-colored edges.</li>
+          <li><strong>A logo you want to layer over a page.</strong> <Link href="/blog/remove-background-from-logo">Save the logo as a transparent PNG</Link> and check it against the color it will sit on. Keep the original vector file for designs that need to scale.</li>
         </ul>
       </section>
 
@@ -79,7 +75,7 @@ export default function Page() {
       <section>
         <h2>Related comparisons and tools</h2>
         <ul>
-          <li><Link href="/blog/remove-background-tech-vs-remove-bg">Remove-Background.Tech vs remove.bg</Link></li>
+          <li><Link href="/blog/remove-background-tech-vs-remove-bg">A remove.bg alternative for transparent PNGs</Link></li>
           <li><Link href="/blog/remove-background-tech-vs-photoroom">Remove-Background.Tech vs Photoroom</Link></li>
           <li><Link href="/blog/transparent-png-maker">Try the transparent PNG maker</Link></li>
         </ul>

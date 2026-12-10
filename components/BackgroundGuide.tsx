@@ -8,7 +8,10 @@ export function guideMetadata(slug: string, title: string, description: string):
 }
 
 export function backgroundPageMetadata(path: string, title: string, description: string, type: "article" | "website" = "article"): Metadata {
-  const url = `https://remove-background.tech${path}`;
+  const canonicalUrl = new URL(path, "https://remove-background.tech");
+  canonicalUrl.search = "";
+  canonicalUrl.hash = "";
+  const url = canonicalUrl.href;
   return {
     title,
     description,

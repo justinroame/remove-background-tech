@@ -4,6 +4,7 @@ import { backgroundTopicSlugs } from "@/lib/backgroundTopics";
 const baseUrl = "https://remove-background.tech";
 const lastModified = new Date("2026-04-02T00:00:00.000Z");
 const libraryUpdated = new Date("2026-12-04T00:00:00.000Z");
+const comparisonsUpdated = new Date("2026-12-09T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -37,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: libraryUpdated,
+      lastModified: comparisonsUpdated,
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -53,13 +54,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog/best-background-remover-2025`,
-      lastModified: libraryUpdated,
+      lastModified: comparisonsUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/blog/remove-bg-vs-photoroom-vs-remove-background-tech`,
-      lastModified,
+      lastModified: comparisonsUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -83,7 +84,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog/remove-background-tech-vs-remove-bg`,
-      lastModified,
+      lastModified: comparisonsUpdated,
       changeFrequency: "monthly",
       priority: 0.7,
     },
