@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: `${baseUrl}/image-resizer` },
     { url: `${baseUrl}/image-compressor` },
+    { url: `${baseUrl}/image-upscaler` },
     ...backgroundTopicSlugs.map(slug => ({
       url: `${baseUrl}/${slug}`,
       lastModified: libraryUpdated,

@@ -1,13 +1,29 @@
 import Link from "next/link";
-import ImageTool from "@/components/ImageTool";
+import ImageTool, { type ImageToolMode } from "@/components/ImageTool";
 
 const routes = [
   { mode: "resize", href: "/image-resizer", label: "Image resizer" },
   { mode: "compress", href: "/image-compressor", label: "Image compressor" },
+  { mode: "upscale", href: "/image-upscaler", label: "Image upscaler" },
 ] as const;
 
-export default function ImageToolPage({ mode }: { mode: "resize" | "compress" }) {
-  const resizing = mode === "resize";
+const descriptions = {
+  resize: {
+    title: "Free Image Resizer",
+    intro: "Resize a JPG, PNG or WebP to the pixel dimensions you need. Keep the original proportions or enter an exact width and height.",
+  },
+  compress: {
+    title: "Free Image Compressor",
+    intro: "Make a photo small enough for a form, website or email. Set a maximum file size and download a JPG or WebP that fits.",
+  },
+  upscale: {
+    title: "Free Image Upscaler",
+    intro: "Enlarge a small JPG, PNG or WebP up to 4× in width and height. Adjust sharpening and compare the result with the original.",
+  },
+};
+
+export default function ImageToolPage({ mode }: { mode: ImageToolMode }) {
+  const { title, intro } = descriptions[mode];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12">
@@ -22,12 +38,10 @@ export default function ImageToolPage({ mode }: { mode: "resize" | "compress" })
 
       <header>
         <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-          {resizing ? "Free Image Resizer" : "Free Image Compressor"}
+          {title}
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-slate-700 sm:text-lg">
-          {resizing
-            ? "Resize a JPG, PNG or WebP to the pixel dimensions you need. Keep the original proportions or enter an exact width and height."
-            : "Make a photo small enough for a form, website or email. Set a maximum file size and download a JPG or WebP that fits."}
+          {intro}
         </p>
         <p className="mt-2 text-sm font-medium text-blue-800">Your image stays on your device. No account or credits required.</p>
       </header>
@@ -35,7 +49,7 @@ export default function ImageToolPage({ mode }: { mode: "resize" | "compress" })
       <ImageTool key={mode} mode={mode} />
 
       <section className="mt-10 max-w-3xl space-y-6 border-t border-slate-200 pt-7 text-sm leading-6 text-slate-700 sm:text-base">
-        {resizing ? (
+        {mode === "resize" && (
           <>
             <div>
               <h2 className="text-xl font-semibold text-slate-900">How to resize an image without stretching it</h2>
@@ -46,7 +60,8 @@ export default function ImageToolPage({ mode }: { mode: "resize" | "compress" })
               <p className="mt-2">Pixel dimensions describe the image’s width and height. If an upload form specifies a limit in KB or MB, use the <Link href="/image-compressor" className="font-medium text-blue-700 underline">image compressor</Link> to set that limit directly.</p>
             </div>
           </>
-        ) : (
+        )}
+        {mode === "compress" && (
           <>
             <div>
               <h2 className="text-xl font-semibold text-slate-900">How to compress an image to 100 KB</h2>
@@ -55,6 +70,18 @@ export default function ImageToolPage({ mode }: { mode: "resize" | "compress" })
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Which format should I choose?</h2>
               <p className="mt-2">Use JPG for a photo going into a form or email. Choose WebP when the destination accepts it and you need to keep transparency. If you need an exact width and height, set them with the <Link href="/image-resizer" className="font-medium text-blue-700 underline">image resizer</Link>.</p>
+            </div>
+          </>
+        )}
+        {mode === "upscale" && (
+          <>
+            <div>
+              <h2 className="text-xl font-semibold text-slate-900">How much larger will the image be?</h2>
+              <p className="mt-2">The multiplier applies to both dimensions. A 300 × 200 pixel image becomes 600 × 400 at 2× or 1200 × 800 at 4×. For an exact width and height, use the <Link href="/image-resizer" className="font-medium text-blue-700 underline">image resizer</Link>.</p>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-slate-900">Can sharpening fix a blurry photo?</h2>
+              <p className="mt-2">Sharpening increases contrast around existing edges. Medium sharpening can help a slightly soft photo. Start with Light for a noisy photo or a screenshot with text. Details lost to heavy blur or low resolution can’t be recovered by this tool.</p>
             </div>
           </>
         )}

@@ -215,3 +215,103 @@ export async function compressLocalImage(
     }
   }
 }
+
+// The horizontal pass keeps color premultiplied by alpha so that transparent
+// neighbors cannot tint the visible edges of a cutout.
+function blurRow(data: Uint8ClampedArray, row: number, width: number, blurred: Uint32Array) {
+  const start = row * width * 4;
+  const end = start + width * 4 - 4;
+
+  for (let offset = start; offset <= end; offset += 4) {
+    const left = offset === start ? offset : offset - 4;
+    const right = offset === end ? offset : offset + 4;
+    const leftAlpha = data[left + 3];
+    const centerAlpha = data[offset + 3] * 2;
+    const rightAlpha = data[right + 3];
+    const index = offset - start;
+
+    blurred[index] = data[left] * leftAlpha + data[offset] * centerAlpha + data[right] * rightAlpha;
+    blurred[index + 1] = data[left + 1] * leftAlpha + data[offset + 1] * centerAlpha + data[right + 1] * rightAlpha;
+    blurred[index + 2] = data[left + 2] * leftAlpha + data[offset + 2] * centerAlpha + data[right + 2] * rightAlpha;
+    blurred[index + 3] = leftAlpha + centerAlpha + rightAlpha;
+  }
+}
+
+async function sharpenImage(context: CanvasRenderingContext2D, { width, height }: Dimensions, strength: number) {
+  const imageData = context.getImageData(0, 0, width, height);
+  const { data } = imageData;
+  const rowLength = width * 4;
+  let previous = new Uint32Array(rowLength);
+  let current = new Uint32Array(rowLength);
+  let next = new Uint32Array(rowLength);
+  const rowsPerBatch = Math.max(1, Math.floor(524_288 / width));
+
+  blurRow(data, 0, width, current);
+  if (height > 1) blurRow(data, 1, width, next);
+
+  // The second [1, 2, 1] pass yields a 3×3 Gaussian. Reuse three rows
+  // so sharpening does not allocate a second full image buffer.
+  for (let row = 0; row < height; row += 1) {
+    const upper = row === 0 ? current : previous;
+    const lower = row === height - 1 ? current : next;
+    const start = row * rowLength;
+
+    for (let index = 0; index < rowLength; index += 4) {
+      const offset = start + index;
+      if (data[offset + 3] === 0) continue;
+
+      const alpha = upper[index + 3] + 2 * current[index + 3] + lower[index + 3];
+      for (let channel = 0; channel < 3; channel += 1) {
+        const at = index + channel;
+        const blurred = (upper[at] + 2 * current[at] + lower[at]) / alpha;
+        const original = data[offset + channel];
+        data[offset + channel] = original + strength * (original - blurred);
+      }
+    }
+
+    if (row + 1 < height) {
+      const reusable = previous;
+      previous = current;
+      current = next;
+      next = reusable;
+      if (row + 2 < height) blurRow(data, row + 2, width, next);
+
+      if ((row + 1) % rowsPerBatch === 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      }
+    }
+  }
+
+  context.putImageData(imageData, 0, 0);
+}
+
+export async function upscaleLocalImage(
+  image: HTMLImageElement,
+  scale: number,
+  sharpening: number,
+  format: ImageFormat,
+): Promise<Dimensions & { blob: Blob }> {
+  if (![2, 3, 4].includes(scale)) throw new Error("Choose 2×, 3× or 4× enlargement.");
+  if (!Number.isFinite(sharpening) || sharpening < 0 || sharpening > 1) {
+    throw new Error("Set sharpening between 0% and 100%.");
+  }
+
+  const dimensions = { width: image.naturalWidth * scale, height: image.naturalHeight * scale };
+  if (!fitsCanvas(dimensions)) {
+    throw new Error("This enlargement exceeds 8,192 pixels per side or 16 megapixels. Choose a smaller enlargement or starting image.");
+  }
+
+  const canvas = drawImage(image, dimensions, format);
+  try {
+    if (sharpening > 0) {
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Your browser could not sharpen this image. Try a smaller image.");
+      await sharpenImage(context, dimensions, sharpening);
+    }
+
+    const blob = await encodeImage(canvas, format, format === "image/png" ? undefined : MAX_QUALITY);
+    return { ...dimensions, blob };
+  } finally {
+    canvas.width = canvas.height = 1;
+  }
+}

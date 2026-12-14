@@ -8,8 +8,9 @@ import { Menu, X } from "lucide-react";
 import { useUser } from "@/lib/useUser";
 
 const imageToolLinks = [
-  { href: "/image-resizer", label: "Image Resizer" },
-  { href: "/image-compressor", label: "Image Compressor" },
+  { href: "/image-resizer", label: "Image Resizer", shortLabel: "Resize" },
+  { href: "/image-compressor", label: "Image Compressor", shortLabel: "Compress" },
+  { href: "/image-upscaler", label: "Image Upscaler", shortLabel: "Upscale" },
 ];
 
 const toolLinkClass = "inline-flex h-11 items-center whitespace-nowrap text-sm font-semibold text-blue-700 hover:text-blue-900 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-blue-600";
@@ -43,7 +44,7 @@ export default function GlobalHeader() {
         </Link>
 
         {/* RIGHT — Desktop Links */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-6">
+        <nav aria-label="Main navigation" className="hidden items-center gap-4 lg:flex xl:gap-6">
           {imageToolLinks.map(({ href, label }) => (
             <Link key={href} href={href} className={toolLinkClass}>
               {label}
@@ -94,9 +95,10 @@ export default function GlobalHeader() {
       </div>
 
       <nav aria-label="Image tools" className="flex h-11 items-center justify-center gap-6 border-t border-slate-100 px-4 lg:hidden">
-        {imageToolLinks.map(({ href, label }) => (
-          <Link key={href} href={href} className={toolLinkClass} onClick={() => setOpen(false)}>
-            {label}
+        {imageToolLinks.map(({ href, label, shortLabel }) => (
+          <Link key={href} href={href} aria-label={label} className={toolLinkClass} onClick={() => setOpen(false)}>
+            <span className="sm:hidden">{shortLabel}</span>
+            <span className="hidden sm:inline">{label}</span>
           </Link>
         ))}
       </nav>
