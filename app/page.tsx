@@ -15,7 +15,7 @@ export default function HomePage() {
       <HomeUploader />
       <section className="mx-auto max-w-4xl px-6 pb-2 pt-8">
         <h2 className="text-2xl font-semibold">Free image tools</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <Link href="/image-resizer" className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-400">
             <span className="font-semibold text-blue-700">Image resizer</span>
             <span className="mt-1 block text-sm text-slate-700">Set the width and height of a JPG, PNG or WebP.</span>
@@ -23,6 +23,10 @@ export default function HomePage() {
           <Link href="/image-compressor" className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-400">
             <span className="font-semibold text-blue-700">Image compressor</span>
             <span className="mt-1 block text-sm text-slate-700">Shrink a photo to 100 KB or your own file-size limit.</span>
+          </Link>
+          <Link href="/image-upscaler" className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-400">
+            <span className="font-semibold text-blue-700">Image upscaler</span>
+            <span className="mt-1 block text-sm text-slate-700">Enlarge a small image up to 4× and sharpen soft edges.</span>
           </Link>
         </div>
       </section>

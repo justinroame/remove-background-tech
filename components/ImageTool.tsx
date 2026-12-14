@@ -9,13 +9,20 @@ import {
   MAX_IMAGE_SIDE,
   readLocalImage,
   resizeLocalImage,
+  upscaleLocalImage,
   type Dimensions,
   type ImageFormat,
 } from "@/lib/image-tools";
 
 type SourceImage = { file: File; image: HTMLImageElement; preview: string };
 type Result = Dimensions & { blob: Blob; preview: string; name: string };
-type Mode = "resize" | "compress";
+export type ImageToolMode = "resize" | "compress" | "upscale";
+
+const actions = {
+  resize: { label: "Resize image", progress: "Resizing image…", suffix: "resized" },
+  compress: { label: "Compress image", progress: "Compressing image…", suffix: "compressed" },
+  upscale: { label: "Upscale image", progress: "Upscaling image…", suffix: "upscaled" },
+} as const;
 
 const inputStyle = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 const primaryStyle = "inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50";
@@ -40,9 +47,11 @@ function Preview({ label, url, children }: { label: string; url?: string; childr
   );
 }
 
-export default function ImageTool({ mode }: { mode: Mode }) {
+export default function ImageTool({ mode }: { mode: ImageToolMode }) {
   const resizing = mode === "resize";
-  const action = resizing ? "Resize image" : "Compress image";
+  const compressing = mode === "compress";
+  const upscaling = mode === "upscale";
+  const action = actions[mode];
   const picker = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const busy = useRef(false);
@@ -58,6 +67,8 @@ export default function ImageTool({ mode }: { mode: Mode }) {
   const [format, setFormat] = useState<ImageFormat>("image/jpeg");
   const [target, setTarget] = useState("250");
   const [shrink, setShrink] = useState(false);
+  const [scale, setScale] = useState(2);
+  const [sharpening, setSharpening] = useState(0.5);
   const inputPreview = source?.preview;
   const outputPreview = result?.preview;
 
@@ -81,7 +92,9 @@ export default function ImageTool({ mode }: { mode: Mode }) {
       setSource({ file, image, preview: URL.createObjectURL(file) });
       setWidth(String(image.naturalWidth));
       setHeight(String(image.naturalHeight));
-      setFormat(resizing && file.type === "image/png" ? "image/png" : file.type === "image/webp" ? "image/webp" : "image/jpeg");
+      const preservePng = !compressing && (file.type === "image/png" || (!file.type && /\.png$/i.test(file.name)));
+      setFormat(preservePng ? "image/png" : file.type === "image/webp" ? "image/webp" : "image/jpeg");
+      setScale(2);
       setResult(undefined);
       setStatus("Image ready.");
     } catch (err) {
@@ -108,21 +121,33 @@ export default function ImageTool({ mode }: { mode: Mode }) {
     if (Number.isFinite(other)) setOther(String(Math.max(1, Math.round(other))));
   }
 
+  async function createOutput(image: HTMLImageElement) {
+    switch (mode) {
+      case "resize": {
+        const size = { width: Number(width), height: Number(height) };
+        return { ...size, blob: await resizeLocalImage(image, size, format) };
+      }
+      case "compress": {
+        const outputFormat = format === "image/webp" ? format : "image/jpeg";
+        return compressLocalImage(image, outputFormat, Math.floor(Number(target) * 1000), shrink);
+      }
+      case "upscale":
+        return upscaleLocalImage(image, scale, sharpening, format);
+    }
+  }
+
   async function processImage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!source || busy.current) return;
     busy.current = true;
     resetResult();
     setWorking(true);
-    setStatus(resizing ? "Resizing image…" : "Compressing image…");
+    setStatus(action.progress);
     try {
-      const size = { width: Number(width), height: Number(height) };
-      const output = resizing
-        ? { ...size, blob: await resizeLocalImage(source.image, size, format) }
-        : await compressLocalImage(source.image, format === "image/webp" ? format : "image/jpeg", Math.floor(Number(target) * 1000), shrink);
+      const output = await createOutput(source.image);
       const stem = source.file.name.replace(/\.[^.]+$/, "") || "image";
       const extension = imageExtensions[output.blob.type as ImageFormat];
-      setResult({ ...output, preview: URL.createObjectURL(output.blob), name: `${stem}-${resizing ? "resized" : "compressed"}.${extension}` });
+      setResult({ ...output, preview: URL.createObjectURL(output.blob), name: `${stem}-${action.suffix}.${extension}` });
       setStatus(`${output.width} × ${output.height} pixels, ${formatImageSize(output.blob.size)}. Your image is ready to download.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong while processing this image.");
@@ -133,7 +158,11 @@ export default function ImageTool({ mode }: { mode: Mode }) {
     }
   }
 
-  const dimensionsTooLarge = resizing && (Number(width) > MAX_IMAGE_SIDE || Number(height) > MAX_IMAGE_SIDE || Number(width) * Number(height) > MAX_IMAGE_PIXELS);
+  const outputWidth = upscaling && source ? source.image.naturalWidth * scale : Number(width);
+  const outputHeight = upscaling && source ? source.image.naturalHeight * scale : Number(height);
+  const dimensionsTooLarge = !compressing && (
+    outputWidth > MAX_IMAGE_SIDE || outputHeight > MAX_IMAGE_SIDE || outputWidth * outputHeight > MAX_IMAGE_PIXELS
+  );
 
   return (
     <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,350px)_minmax(0,1fr)] lg:items-start">
@@ -160,7 +189,7 @@ export default function ImageTool({ mode }: { mode: Mode }) {
         </div>
 
         <fieldset disabled={!source || working} className="mt-5 min-w-0 space-y-4 disabled:opacity-55">
-          {resizing ? (
+          {resizing && (
             <>
               <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm font-medium text-slate-700">Width (px)
@@ -180,7 +209,9 @@ export default function ImageTool({ mode }: { mode: Mode }) {
               </label>
               {dimensionsTooLarge && <p className="text-sm text-red-700">Choose dimensions up to {MAX_IMAGE_SIDE.toLocaleString("en-US")} pixels per side and {MAX_IMAGE_PIXELS.toLocaleString("en-US")} total pixels.</p>}
             </>
-          ) : (
+          )}
+
+          {compressing && (
             <>
               <label className="block text-sm font-medium text-slate-700">Maximum file size (KB)
                 <input className={inputStyle} type="number" min="1" max="50000" step="0.1" required value={target} onChange={(event) => { resetResult(); setTarget(event.target.value); }} />
@@ -197,17 +228,43 @@ export default function ImageTool({ mode }: { mode: Mode }) {
             </>
           )}
 
+          {upscaling && (
+            <>
+              <label className="block text-sm font-medium text-slate-700">Enlarge by
+                <select className={inputStyle} value={scale} onChange={(event) => { resetResult(); setScale(Number(event.target.value)); }}>
+                  <option value="2">2×</option>
+                  <option value="3">3×</option>
+                  <option value="4">4×</option>
+                </select>
+              </label>
+              {source && (
+                <p className="text-sm text-slate-700">Output dimensions: {outputWidth.toLocaleString("en-US")} × {outputHeight.toLocaleString("en-US")} pixels</p>
+              )}
+              {dimensionsTooLarge && (
+                <p className="text-sm text-red-700">Choose a lower scale or a smaller source image. Output is limited to {MAX_IMAGE_SIDE.toLocaleString("en-US")} pixels per side and {MAX_IMAGE_PIXELS / 1_000_000} megapixels.</p>
+              )}
+              <label className="block text-sm font-medium text-slate-700">Sharpening
+                <select className={inputStyle} value={sharpening} onChange={(event) => { resetResult(); setSharpening(Number(event.target.value)); }}>
+                  <option value="0">Off</option>
+                  <option value="0.25">Light</option>
+                  <option value="0.5">Medium</option>
+                  <option value="1">Strong</option>
+                </select>
+              </label>
+            </>
+          )}
+
           <label className="block text-sm font-medium text-slate-700">Output format
             <select className={inputStyle} value={format} onChange={(event) => { resetResult(); setFormat(event.target.value as ImageFormat); }}>
               <option value="image/jpeg">JPG</option>
-              {resizing && <option value="image/png">PNG</option>}
+              {!compressing && <option value="image/png">PNG</option>}
               <option value="image/webp">WebP</option>
             </select>
           </label>
           <p className="text-xs leading-5 text-slate-600">{format === "image/jpeg" ? "JPG fills transparent areas with white." : "This format preserves transparent areas."}</p>
         </fieldset>
 
-        <button type="submit" className={`${primaryStyle} mt-5 w-full`} disabled={!source || working || dimensionsTooLarge}>{action}</button>
+        <button type="submit" className={`${primaryStyle} mt-5 w-full`} disabled={!source || working || dimensionsTooLarge}>{action.label}</button>
         <p role="status" className={status ? "mt-3 text-sm text-slate-700" : "sr-only"}>{status}</p>
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       </form>
@@ -224,7 +281,8 @@ export default function ImageTool({ mode }: { mode: Mode }) {
         {result && !working && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <a href={result.preview} download={result.name} className={primaryStyle}>Download image</a>
-            {!resizing && source && result.blob.size < source.file.size && <p className="text-sm text-slate-700">Saved {formatImageSize(source.file.size - result.blob.size)}</p>}
+            {compressing && source && result.blob.size < source.file.size && <p className="text-sm text-slate-700">Saved {formatImageSize(source.file.size - result.blob.size)}</p>}
+            {upscaling && <a href={result.preview} target="_blank" rel="noopener" className="text-sm font-semibold text-blue-700 underline">Open full-size preview</a>}
           </div>
         )}
       </div>
