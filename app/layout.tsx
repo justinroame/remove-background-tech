@@ -59,7 +59,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <ClientProviders>
           <GlobalHeader />
-          <main className="pt-20">{children}</main>
+          <main className="pt-[124px] lg:pt-20">{children}</main>
         </ClientProviders>
         <Analytics />
       </body>
