@@ -7,16 +7,23 @@ import CreditsPill from "./CreditsPill";
 import { Menu, X } from "lucide-react";
 import { useUser } from "@/lib/useUser";
 
+const imageToolLinks = [
+  { href: "/image-resizer", label: "Image Resizer" },
+  { href: "/image-compressor", label: "Image Compressor" },
+];
+
+const toolLinkClass = "inline-flex h-11 items-center whitespace-nowrap text-sm font-semibold text-blue-700 hover:text-blue-900 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-blue-600";
+
 export default function GlobalHeader() {
   const { user, loading, logout } = useUser();
   const [open, setOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b shadow-sm">
-      <div className="mx-auto max-w-7xl px-6 py-4 flex justify-between items-center">
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* LEFT — Logo */}
-        <Link href="/" className="flex items-center gap-3">
-          <div className="size-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg flex items-center justify-center relative overflow-hidden">
+        <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="size-9 rounded-xl sm:size-11 bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg flex items-center justify-center relative overflow-hidden">
             <div
               className="absolute w-5 h-5 rounded-md border-2 border-white/40"
               style={{ top: "6px", left: "6px" }}
@@ -27,7 +34,7 @@ export default function GlobalHeader() {
             />
           </div>
 
-          <span className="text-xl font-semibold tracking-tight">
+          <span className="text-lg font-semibold tracking-tight sm:text-xl">
             <span className="text-gray-700">remove-background</span>
             <span className="bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent font-bold">
               .tech
@@ -36,7 +43,12 @@ export default function GlobalHeader() {
         </Link>
 
         {/* RIGHT — Desktop Links */}
-        <div className="hidden md:flex items-center gap-6">
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-6">
+          {imageToolLinks.map(({ href, label }) => (
+            <Link key={href} href={href} className={toolLinkClass}>
+              {label}
+            </Link>
+          ))}
           <Link href="/blog" className="text-sm font-medium hover:text-gray-900">
             Guides
           </Link>
@@ -67,11 +79,11 @@ export default function GlobalHeader() {
               </Link>
             </>
           )}
-        </div>
+        </nav>
 
         {/* RIGHT — Hamburger (mobile only) */}
         <button
-          className="md:hidden p-2 rounded-md"
+          className="shrink-0 rounded-md p-2 lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle Menu"
           aria-expanded={open}
@@ -81,9 +93,17 @@ export default function GlobalHeader() {
         </button>
       </div>
 
+      <nav aria-label="Image tools" className="flex h-11 items-center justify-center gap-6 border-t border-slate-100 px-4 lg:hidden">
+        {imageToolLinks.map(({ href, label }) => (
+          <Link key={href} href={href} className={toolLinkClass} onClick={() => setOpen(false)}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+
       {/* MOBILE DROPDOWN MENU */}
       {open && (
-        <div id="mobile-navigation" className="md:hidden bg-white border-t shadow-md px-6 py-4 space-y-4 animate-slideDown">
+        <div id="mobile-navigation" className="max-h-[calc(100dvh-121px)] space-y-4 overflow-y-auto border-t bg-white px-6 py-4 shadow-md lg:hidden">
           <Link href="/blog" className="block text-lg font-medium text-gray-800" onClick={() => setOpen(false)}>
             Guides
           </Link>
