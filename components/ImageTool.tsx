@@ -16,6 +16,7 @@ import {
 
 type SourceImage = { file: File; image: HTMLImageElement; preview: string };
 type Result = Dimensions & { blob: Blob; preview: string; name: string };
+type UpscaleMethod = "ai" | "basic";
 export type ImageToolMode = "resize" | "compress" | "upscale";
 
 const actions = {
@@ -27,6 +28,8 @@ const actions = {
 const inputStyle = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 const primaryStyle = "inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50";
 const targetSizes = [100, 250, 500, 1000];
+const maxAiUploadBytes = 4_000_000;
+const maxAiInputSide = 1440;
 
 function Preview({ label, url, children }: { label: string; url?: string; children?: ReactNode }) {
   return (
@@ -69,6 +72,9 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
   const [shrink, setShrink] = useState(false);
   const [scale, setScale] = useState(2);
   const [sharpening, setSharpening] = useState(0.5);
+  const [upscaleMethod, setUpscaleMethod] = useState<UpscaleMethod>("ai");
+  const [faceEnhance, setFaceEnhance] = useState(false);
+  const aiUpscaling = upscaling && upscaleMethod === "ai";
   const inputPreview = source?.preview;
   const outputPreview = result?.preview;
 
@@ -121,6 +127,35 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
     if (Number.isFinite(other)) setOther(String(Math.max(1, Math.round(other))));
   }
 
+  function changeUpscaleMethod(method: UpscaleMethod) {
+    resetResult();
+    setUpscaleMethod(method);
+    if (method === "ai" && scale === 3) setScale(2);
+  }
+
+  async function requestAiUpscale(file: File) {
+    const form = new FormData();
+    form.set("image", file);
+    form.set("scale", String(scale));
+    form.set("faceEnhance", String(faceEnhance));
+    const response = await fetch("/api/image-upscale", { method: "POST", body: form });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      const message = response.status === 413
+        ? "Choose an image under 4 MB for AI enhancement."
+        : "AI enhancement is temporarily unavailable. Please try again.";
+      throw new Error(typeof body?.error === "string" ? body.error : message);
+    }
+
+    const blob = await response.blob();
+    const width = Number(response.headers.get("X-Image-Width"));
+    const height = Number(response.headers.get("X-Image-Height"));
+    if (blob.type !== "image/webp" || !blob.size || width !== outputWidth || height !== outputHeight) {
+      throw new Error("The AI service returned an unreadable result. Please try again.");
+    }
+    return { blob, width, height };
+  }
+
   async function createOutput(image: HTMLImageElement) {
     switch (mode) {
       case "resize": {
@@ -132,7 +167,9 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
         return compressLocalImage(image, outputFormat, Math.floor(Number(target) * 1000), shrink);
       }
       case "upscale":
-        return upscaleLocalImage(image, scale, sharpening, format);
+        return aiUpscaling && source
+          ? requestAiUpscale(source.file)
+          : upscaleLocalImage(image, scale, sharpening, format);
     }
   }
 
@@ -142,7 +179,7 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
     busy.current = true;
     resetResult();
     setWorking(true);
-    setStatus(action.progress);
+    setStatus(aiUpscaling ? "AI enhancement is running. This may take a minute." : action.progress);
     try {
       const output = await createOutput(source.image);
       const stem = source.file.name.replace(/\.[^.]+$/, "") || "image";
@@ -162,6 +199,9 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
   const outputHeight = upscaling && source ? source.image.naturalHeight * scale : Number(height);
   const dimensionsTooLarge = !compressing && (
     outputWidth > MAX_IMAGE_SIDE || outputHeight > MAX_IMAGE_SIDE || outputWidth * outputHeight > MAX_IMAGE_PIXELS
+  );
+  const aiInputTooLarge = aiUpscaling && source && (
+    source.file.size > maxAiUploadBytes || Math.max(source.image.naturalWidth, source.image.naturalHeight) > maxAiInputSide
   );
 
   return (
@@ -230,10 +270,19 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
 
           {upscaling && (
             <>
+              <label className="block text-sm font-medium text-slate-700">Enhancement
+                <select className={inputStyle} value={upscaleMethod} onChange={(event) => changeUpscaleMethod(event.target.value as UpscaleMethod)}>
+                  <option value="ai">AI Enhance</option>
+                  <option value="basic">Basic Resize and Sharpen</option>
+                </select>
+              </label>
+              {aiUpscaling && (
+                <p className="text-xs leading-5 text-slate-600">AI Enhance sends your image to Replicate for processing. Free daily limits apply.</p>
+              )}
               <label className="block text-sm font-medium text-slate-700">Enlarge by
                 <select className={inputStyle} value={scale} onChange={(event) => { resetResult(); setScale(Number(event.target.value)); }}>
                   <option value="2">2×</option>
-                  <option value="3">3×</option>
+                  {!aiUpscaling && <option value="3">3×</option>}
                   <option value="4">4×</option>
                 </select>
               </label>
@@ -243,28 +292,47 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
               {dimensionsTooLarge && (
                 <p className="text-sm text-red-700">Choose a lower scale or a smaller source image. Output is limited to {MAX_IMAGE_SIDE.toLocaleString("en-US")} pixels per side and {MAX_IMAGE_PIXELS / 1_000_000} megapixels.</p>
               )}
-              <label className="block text-sm font-medium text-slate-700">Sharpening
-                <select className={inputStyle} value={sharpening} onChange={(event) => { resetResult(); setSharpening(Number(event.target.value)); }}>
-                  <option value="0">Off</option>
-                  <option value="0.25">Light</option>
-                  <option value="0.5">Medium</option>
-                  <option value="1">Strong</option>
-                </select>
-              </label>
+              {aiUpscaling ? (
+                <>
+                  {aiInputTooLarge && (
+                    <p className="text-sm text-red-700">AI Enhance accepts images up to 4 MB and 1,440 pixels on the longest side. Choose a smaller image or use Basic.</p>
+                  )}
+                  <label className="flex items-start gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={faceEnhance} className="mt-1 accent-blue-700"
+                      onChange={(event) => { resetResult(); setFaceEnhance(event.target.checked); }} />
+                    <span>Restore faces <span className="block text-xs text-slate-600">For portraits. This can change facial details.</span></span>
+                  </label>
+                </>
+              ) : (
+                <label className="block text-sm font-medium text-slate-700">Sharpening
+                  <select className={inputStyle} value={sharpening} onChange={(event) => { resetResult(); setSharpening(Number(event.target.value)); }}>
+                    <option value="0">Off</option>
+                    <option value="0.25">Light</option>
+                    <option value="0.5">Medium</option>
+                    <option value="1">Strong</option>
+                  </select>
+                </label>
+              )}
             </>
           )}
 
-          <label className="block text-sm font-medium text-slate-700">Output format
-            <select className={inputStyle} value={format} onChange={(event) => { resetResult(); setFormat(event.target.value as ImageFormat); }}>
-              <option value="image/jpeg">JPG</option>
-              {!compressing && <option value="image/png">PNG</option>}
-              <option value="image/webp">WebP</option>
-            </select>
-          </label>
-          <p className="text-xs leading-5 text-slate-600">{format === "image/jpeg" ? "JPG fills transparent areas with white." : "This format preserves transparent areas."}</p>
+          {aiUpscaling ? (
+            <p className="text-xs leading-5 text-slate-600">AI results download as WebP.</p>
+          ) : (
+            <>
+              <label className="block text-sm font-medium text-slate-700">Output format
+                <select className={inputStyle} value={format} onChange={(event) => { resetResult(); setFormat(event.target.value as ImageFormat); }}>
+                  <option value="image/jpeg">JPG</option>
+                  {!compressing && <option value="image/png">PNG</option>}
+                  <option value="image/webp">WebP</option>
+                </select>
+              </label>
+              <p className="text-xs leading-5 text-slate-600">{format === "image/jpeg" ? "JPG fills transparent areas with white." : "This format preserves transparent areas."}</p>
+            </>
+          )}
         </fieldset>
 
-        <button type="submit" className={`${primaryStyle} mt-5 w-full`} disabled={!source || working || dimensionsTooLarge}>{action.label}</button>
+        <button type="submit" className={`${primaryStyle} mt-5 w-full`} disabled={!source || working || dimensionsTooLarge || !!aiInputTooLarge}>{aiUpscaling ? "Upscale with AI" : action.label}</button>
         <p role="status" className={status ? "mt-3 text-sm text-slate-700" : "sr-only"}>{status}</p>
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       </form>

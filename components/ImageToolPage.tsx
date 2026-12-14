@@ -17,8 +17,8 @@ const descriptions = {
     intro: "Make a photo small enough for a form, website or email. Set a maximum file size and download a JPG or WebP that fits.",
   },
   upscale: {
-    title: "Free Image Upscaler",
-    intro: "Enlarge a small JPG, PNG or WebP up to 4× in width and height. Adjust sharpening and compare the result with the original.",
+    title: "Free AI Image Upscaler",
+    intro: "Enlarge a small or blurry JPG, PNG or WebP by 2× or 4× with Real-ESRGAN. Compare the AI result with the original before downloading.",
   },
 };
 
@@ -43,7 +43,7 @@ export default function ImageToolPage({ mode }: { mode: ImageToolMode }) {
         <p className="mt-3 max-w-2xl text-base leading-7 text-slate-700 sm:text-lg">
           {intro}
         </p>
-        <p className="mt-2 text-sm font-medium text-blue-800">Your image stays on your device. No account or credits required.</p>
+        <p className="mt-2 text-sm font-medium text-blue-800">{mode === "upscale" ? "No account required. Basic mode processes images on your device." : "Your image stays on your device. No account or credits required."}</p>
       </header>
 
       <ImageTool key={mode} mode={mode} />
@@ -81,7 +81,7 @@ export default function ImageToolPage({ mode }: { mode: ImageToolMode }) {
             </div>
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Can sharpening fix a blurry photo?</h2>
-              <p className="mt-2">Sharpening increases contrast around existing edges. Medium sharpening can help a slightly soft photo. Start with Light for a noisy photo or a screenshot with text. Details lost to heavy blur or low resolution can’t be recovered by this tool.</p>
+              <p className="mt-2">AI Enhance can improve edge clarity and texture in soft, low-resolution photos. It estimates detail and may alter fine text, faces or patterns. For a product label or document, compare the result carefully or choose Basic to stay closer to the source.</p>
             </div>
           </>
         )}
