@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Loader2 } from "lucide-react";
@@ -21,6 +21,7 @@ type UploaderProps = { embedded?: boolean; initialBackground?: "white"; uploadLa
 
 export default function HomeUploader({ embedded = false, initialBackground, uploadLabel = "Upload Image" }: UploaderProps) {
   const editorUrl = initialBackground === "white" ? "/editor?background=white" : "/editor";
+  const fileInput = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -44,7 +45,8 @@ export default function HomeUploader({ embedded = false, initialBackground, uplo
   }
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = "";
     if (file) handleFile(file);
   }
 
@@ -80,26 +82,24 @@ export default function HomeUploader({ embedded = false, initialBackground, uplo
           <p className="text-gray-600 mb-6">Try any photo without an account. Download a watermarked PNG for free, or use one credit for a PNG without the watermark.</p>
           </>}
 
-          <div
-            className="relative border-2 border-dashed border-gray-300 rounded-2xl p-8 mb-6 w-full max-w-lg bg-white hover:border-blue-500 transition cursor-pointer"
-            onDrop={onDrop}
-            onDragOver={onDragOver}
-          >
-            <input
-              type="file"
-              accept="image/*"
-              onChange={onFileChange}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-            />
-            <Button className="rounded-full bg-blue-600 px-10 py-5 text-lg text-white" disabled={loading}>
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Processing…
-                </>
-              ) : (
-                uploadLabel
-              )}
+          <div className="mb-6 w-full max-w-lg" onDrop={onDrop} onDragOver={onDragOver}>
+            <input ref={fileInput} type="file" accept="image/*" onChange={onFileChange} hidden />
+            <Button
+              type="button"
+              className="h-auto w-full rounded-2xl border-2 border-dashed border-gray-300 bg-white p-8 shadow-none hover:border-blue-500 hover:bg-white focus-visible:ring-2 focus-visible:ring-blue-500"
+              disabled={loading}
+              onClick={() => fileInput.current?.click()}
+            >
+              <span className="inline-flex items-center rounded-full bg-blue-600 px-10 py-2.5 text-lg text-white">
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Processing…
+                  </>
+                ) : (
+                  uploadLabel
+                )}
+              </span>
             </Button>
           </div>
 
