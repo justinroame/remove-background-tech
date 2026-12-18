@@ -15,6 +15,15 @@ const nextConfig = {
 
   async redirects() {
     return [
+      ...[
+        ["iglogo", "/remove-color"],
+        ["igwhite", "/blog/white-background-product-photos"],
+        ["igpng", "/blog/transparent-png-maker"],
+      ].map(([slug, path]) => ({
+        source: "/" + slug,
+        destination: path + "?utm_source=instagram&utm_medium=organic_social&utm_campaign=tools_dec26&utm_content=" + slug,
+        permanent: false,
+      })),
       {
         source: "/background-remover-png",
         destination: "/blog/transparent-png-maker",
