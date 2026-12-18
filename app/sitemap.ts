@@ -4,13 +4,14 @@ import { backgroundTopicSlugs } from "@/lib/backgroundTopics";
 const baseUrl = "https://remove-background.tech";
 const lastModified = new Date("2026-04-02T00:00:00.000Z");
 const libraryUpdated = new Date("2026-12-04T00:00:00.000Z");
+const pngToolsUpdated = new Date("2026-12-17T00:00:00.000Z");
 const comparisonsUpdated = new Date("2026-12-09T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${baseUrl}/`,
-      lastModified: libraryUpdated,
+      lastModified: pngToolsUpdated,
       changeFrequency: "daily",
       priority: 1,
     },
@@ -47,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/blog/transparent-png-maker`,
-      lastModified: libraryUpdated,
+      lastModified: pngToolsUpdated,
     },
     {
       url: `${baseUrl}/blog/how-to-remove-background-from-image`,

@@ -79,7 +79,7 @@ export default function HomeUploader({ embedded = false, initialBackground, uplo
             Background Remover
           </h1>
 
-          <p className="text-gray-600 mb-6">Try any photo without an account. Download a watermarked PNG for free, or use one credit for a PNG without the watermark.</p>
+          <p className="text-gray-600 mb-6">Remove the background from a photo, product image, or logo. No account is needed for a free watermarked PNG. A PNG without the watermark uses one credit.</p>
           </>}
 
           <div className="mb-6 w-full max-w-lg" onDrop={onDrop} onDragOver={onDragOver}>
