@@ -13,6 +13,21 @@ const nextConfig = {
     ],
   },
 
+  async redirects() {
+    return [
+      {
+        source: "/background-remover-png",
+        destination: "/blog/transparent-png-maker",
+        permanent: true,
+      },
+      {
+        source: "/remove-background-png",
+        destination: "/blog/transparent-png-maker",
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     return [
       // Google Search Console verification file

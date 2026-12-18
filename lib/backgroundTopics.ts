@@ -34,7 +34,7 @@ export const backgroundTopics = {
         "This tool exports PNG even if you upload a JPG or WebP. PNG can preserve transparency. If you choose white or black in the editor, that color becomes part of the downloaded file.",
       ] },
     ],
-    related: ["/background-remover-png", "/blog/transparent-png-maker", "/blog/how-to-remove-background-from-image"],
+    related: ["/blog/transparent-png-maker", "/blog/how-to-remove-background-from-image"],
   },
   "ai-background-remover": {
     title: "AI Background Remover",
@@ -56,43 +56,6 @@ export const backgroundTopics = {
     ],
     related: ["/remove-background-from-image", "/transparent-background-remover", "/blog/remove-background-from-portrait-headshot"],
   },
-  "background-remover-png": {
-    title: "Background Remover for PNG Images",
-    description: "Upload an existing PNG and remove its solid background. Save a new PNG with transparency after checking the edges.",
-    upload: "Upload a PNG",
-    sections: [
-      { heading: "Check whether your PNG already has transparency", paragraphs: [
-        "A file can be a PNG and still have a solid backdrop. Place your original over a colored layer in an editor. If a rectangle follows the image onto every color, the background is still part of the pixels.",
-        "If the original already has clean transparency, use that original. Reprocessing it can change fine shapes or create a new cutout where you already have one.",
-      ] },
-      { heading: "Remove a background that is baked into a PNG", steps: [
-        "Upload the sharpest copy of the PNG. An original source file usually works better than a screenshot of it.",
-        "Keep transparency selected in the editor. Check corners, fine strokes, and gaps in letters over a dark and a light background.",
-        "Download the free watermarked preview or use one credit for the clean PNG. Reopen the result over a colored layer to confirm the background was removed.",
-      ] },
-    ],
-    related: ["/remove-background-png", "/blog/remove-background-from-logo", "/blog/transparent-png-maker"],
-  },
-  "remove-background-png": {
-    title: "Remove Background and Save as PNG",
-    description: "Turn a photo into a transparent PNG cutout. See how to save the file and preserve transparency when using it elsewhere.",
-    upload: "Make a PNG Cutout",
-    sections: [
-      { heading: "Make a transparent PNG from a photo", steps: [
-        "Upload the original photo, even if it is a JPG. The input file does not need to be a PNG.",
-        "Choose Transparent background. White and black are useful for checking edges, then switch back before downloading.",
-        "Save the watermarked PNG preview for free, or use one credit to save the PNG without a watermark.",
-      ] },
-      { heading: "Keep the background transparent after download", paragraphs: [
-        "Import the downloaded PNG file straight into your project. Taking a screenshot of the preview may capture the checkerboard or page color. Converting the PNG to JPG also flattens the transparent pixels.",
-        "If the image looks white in a preview app, test it in a design or document with a bright fill behind it. Some apps display transparency over white even though the file is still transparent.",
-      ] },
-      { heading: "Choose the file for the next step", paragraphs: [
-        "Keep the transparent master for reuse in different designs. If a store asks for a white backdrop, make a separate white version so you still have the original cutout.",
-      ] },
-    ],
-    related: ["/background-remover-png", "/blog/transparent-png-maker", "/blog/white-background-product-photos"],
-  },
   "transparent-background-remover": {
     title: "Transparent Background Remover",
     description: "Isolate your subject and check the alpha edges over different colors. Export the result as a transparent PNG.",
@@ -111,7 +74,7 @@ export const backgroundTopics = {
         "Open the saved PNG over the actual background where it will appear. That last check is especially helpful for logos and small product thumbnails.",
       ] },
     ],
-    related: ["/blog/transparent-png-maker", "/remove-background-png", "/ai-background-remover"],
+    related: ["/blog/transparent-png-maker", "/ai-background-remover"],
   },
   "white-background-remover": {
     title: "White Background Remover",
