@@ -10,6 +10,7 @@ export const metadata = guideMetadata("transparent-png-maker", "Transparent PNG 
 export default function Page() {
   return (
     <BackgroundGuide title={title} intro={intro} uploadLabel="Upload Image to Make a PNG">
+      <p>Solid background? <Link href="/remove-color">Remove one color for free without a watermark</Link>.</p>
       <BackgroundExample image="trunwel-beetroot-bottle" label="TRUNWEL bottle before and after background removal"
         before="Original TRUNWEL beetroot bottle product image on a pale backdrop"
         after="TRUNWEL beetroot bottle cutout with a transparent background and a preview watermark"

@@ -10,6 +10,7 @@ export const metadata = guideMetadata("remove-background-from-logo", "Logo Backg
 export default function Page() {
   return (
     <BackgroundGuide title={title} intro={intro} uploadLabel="Upload Logo">
+      <p>Solid background? <Link href="/remove-color">Remove one color for free without a watermark</Link>.</p>
       <BackgroundExample image="crustpunks-wordmark" label="CrustPunks logo before and after background removal" wide
         before="White CrustPunks wordmark cropped from the black storefront header"
         after="The white CrustPunks wordmark after removing the black backdrop, shown over dark slate with a preview watermark"

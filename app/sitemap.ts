@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
+    { url: `${baseUrl}/remove-color`, lastModified: pngToolsUpdated },
     { url: `${baseUrl}/image-resizer` },
     { url: `${baseUrl}/image-compressor` },
     { url: `${baseUrl}/image-upscaler` },

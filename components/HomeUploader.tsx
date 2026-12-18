@@ -123,6 +123,7 @@ export default function HomeUploader({ embedded = false, initialBackground, uplo
           <div className={embedded ? "text-xs text-gray-600" : "mt-12 pt-8 border-t border-gray-200 text-xs text-gray-600"}>
             {!embedded && <nav aria-label="Background removal guides" className="mb-4 flex flex-wrap justify-center gap-4">
               <Link href="/blog" className="underline">Background Removal Library</Link>
+              <Link href="/remove-color" className="underline">Remove a solid color free · No watermark</Link>
               <Link href="/blog/transparent-png-maker" className="underline">Transparent PNG maker</Link>
               <Link href="/blog/white-background-product-photos" className="underline">White backgrounds for product photos</Link>
               <Link href="/blog/remove-background-from-logo" className="underline">Transparent logos</Link>
