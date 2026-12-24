@@ -16,20 +16,20 @@ function matches(left: string, right: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function isAdmin() {
+export async function isAdmin() {
   const secret = process.env.ADMIN_PASSWORD;
-  const [expires, token] = (cookies().get(cookieName)?.value ?? "").split(".");
+  const [expires, token] = ((await cookies()).get(cookieName)?.value ?? "").split(".");
   return Boolean(secret && token && Number(expires) > Date.now() &&
     matches(signature(secret, `session:${expires}`), token));
 }
 
-export function startAdminSession(password: FormDataEntryValue | null) {
+export async function startAdminSession(password: FormDataEntryValue | null) {
   const secret = process.env.ADMIN_PASSWORD;
   if (!secret || typeof password !== "string" ||
       !matches(signature(secret, password), signature(secret, secret))) return false;
 
   const expires = String(Date.now() + lifetime * 1000);
-  cookies().set(cookieName, `${expires}.${signature(secret, `session:${expires}`)}`, {
+  (await cookies()).set(cookieName, `${expires}.${signature(secret, `session:${expires}`)}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",

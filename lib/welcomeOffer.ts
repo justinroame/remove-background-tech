@@ -20,8 +20,8 @@ function sign(deadline: string) {
   return createHmac("sha256", secret).update(`${WELCOME_OFFER}:${deadline}`).digest("hex");
 }
 
-export function readWelcomeDeadline(): number | null {
-  const value = cookies().get(cookieName)?.value;
+export async function readWelcomeDeadline(): Promise<number | null> {
+  const value = (await cookies()).get(cookieName)?.value;
   if (!value) return null;
   const [timestamp, hash] = value.split(".");
   if (!/^\d{13}$/.test(timestamp) || !hash || !/^[a-f0-9]{64}$/.test(hash)) return 0;

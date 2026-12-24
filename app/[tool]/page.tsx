@@ -15,16 +15,18 @@ function getTopic(tool: string) {
   return backgroundTopics[tool as BackgroundTopicSlug];
 }
 
-export function generateMetadata({ params }: { params: { tool: string } }) {
-  const page = getTopic(params.tool);
-  return backgroundPageMetadata(`/${params.tool}`, page.title, page.description, "website");
+export async function generateMetadata({ params }: { params: Promise<{ tool: string }> }) {
+  const { tool } = await params;
+  const page = getTopic(tool);
+  return backgroundPageMetadata(`/${tool}`, page.title, page.description, "website");
 }
 
-export default function BackgroundToolPage({ params }: { params: { tool: string } }) {
-  const page = getTopic(params.tool);
+export default async function BackgroundToolPage({ params }: { params: Promise<{ tool: string }> }) {
+  const { tool } = await params;
+  const page = getTopic(tool);
   return (
     <BackgroundGuide title={page.title} intro={page.description} uploadLabel={page.upload}>
-      {params.tool === "white-background-remover" && (
+      {tool === "white-background-remover" && (
         <BackgroundExample image="crustpunks-studded-bracelet" label="CrustPunks bracelet before and after removing white"
           before="Black CrustPunks pyramid-stud bracelet product image on a pale background"
           after="Black studded bracelet cutout over a checkerboard with the backdrop removed"
