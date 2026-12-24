@@ -53,7 +53,11 @@ export default function ImageToolPage({ mode }: { mode: ImageToolMode }) {
           <>
             <div>
               <h2 className="text-xl font-semibold text-slate-900">How to resize an image without stretching it</h2>
-              <p className="mt-2">Keep “Keep original proportions” selected. If your photo is 2400 × 1600 pixels and you set the width to 1200, the height becomes 800. Choose PNG or WebP if you need to keep transparent areas.</p>
+              <p className="mt-2">Select “Keep original proportions”. If your photo is 2400 × 1600 pixels and you set the width to 1200, the height becomes 800. Choose PNG or WebP if you need to keep transparent areas.</p>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-slate-900">How to make a photo square without cropping</h2>
+              <p className="mt-2">Choose “Fit to square without cropping” and enter the side length your shop needs. A 1536 × 1024 photo fits inside a 900 × 900 square as a 900 × 600 image with 150 pixels above and below. Choose JPG for white space or PNG or WebP for transparent padding. Select “Resize image” and check the preview before downloading.</p>
             </div>
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Need a smaller file for an upload?</h2>

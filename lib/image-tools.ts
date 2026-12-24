@@ -82,6 +82,7 @@ function drawImage(
   image: HTMLImageElement,
   dimensions: Dimensions,
   format: ImageFormat,
+  contain = false,
 ): HTMLCanvasElement {
   const { width, height } = dimensions;
   const canvas = document.createElement("canvas");
@@ -96,7 +97,14 @@ function drawImage(
   }
 
   context.imageSmoothingQuality = "high";
-  context.drawImage(image, 0, 0, width, height);
+  if (contain) {
+    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    const w = Math.max(1, Math.round(image.naturalWidth * scale));
+    const h = Math.max(1, Math.round(image.naturalHeight * scale));
+    context.drawImage(image, Math.floor((width - w) / 2), Math.floor((height - h) / 2), w, h);
+  } else {
+    context.drawImage(image, 0, 0, width, height);
+  }
   return canvas;
 }
 
@@ -118,12 +126,13 @@ export async function resizeLocalImage(
   image: HTMLImageElement,
   dimensions: Dimensions,
   format: ImageFormat,
+  contain = false,
 ): Promise<Blob> {
   if (!fitsCanvas(dimensions)) {
     throw new Error("Use whole pixel dimensions up to 8,192 px per side and 16 megapixels total.");
   }
 
-  const canvas = drawImage(image, dimensions, format);
+  const canvas = drawImage(image, dimensions, format, contain);
   try {
     return await encodeImage(canvas, format, format === "image/png" ? undefined : 0.92);
   } finally {
