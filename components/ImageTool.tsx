@@ -66,6 +66,7 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
   const [result, setResult] = useState<Result>();
   const [width, setWidth] = useState("");
   const [height, setHeight] = useState("");
+  const [square, setSquare] = useState(false);
   const [keepRatio, setKeepRatio] = useState(true);
   const [format, setFormat] = useState<ImageFormat>("image/jpeg");
   const [target, setTarget] = useState("250");
@@ -96,6 +97,8 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
     try {
       const image = await readLocalImage(file);
       setSource({ file, image, preview: URL.createObjectURL(file) });
+      setSquare(false);
+      setKeepRatio(true);
       setWidth(String(image.naturalWidth));
       setHeight(String(image.naturalHeight));
       const preservePng = !compressing && (file.type === "image/png" || (!file.type && /\.png$/i.test(file.name)));
@@ -117,6 +120,10 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
     const setValue = dimension === "width" ? setWidth : setHeight;
     const setOther = dimension === "width" ? setHeight : setWidth;
     setValue(value);
+    if (square) {
+      setOther(value);
+      return;
+    }
     if (!keepRatio || !source) return;
     if (!value) {
       setOther("");
@@ -160,7 +167,7 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
     switch (mode) {
       case "resize": {
         const size = { width: Number(width), height: Number(height) };
-        return { ...size, blob: await resizeLocalImage(image, size, format) };
+        return { ...size, blob: await resizeLocalImage(image, size, format, square) };
       }
       case "compress": {
         const outputFormat = format === "image/webp" ? format : "image/jpeg";
@@ -231,6 +238,27 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
         <fieldset disabled={!source || working} className="mt-5 min-w-0 space-y-4 disabled:opacity-55">
           {resizing && (
             <>
+              <div className="rounded-lg border border-blue-100 bg-blue-50 p-3">
+                <label className="flex items-center gap-2 text-sm font-medium text-blue-950">
+                  <input type="checkbox" className="accent-blue-700" checked={square} onChange={(event) => {
+                    resetResult();
+                    const enabled = event.target.checked;
+                    setSquare(enabled);
+                    setKeepRatio(true);
+                    if (enabled) {
+                      setWidth("1080");
+                      setHeight("1080");
+                    } else if (source) {
+                      setHeight(width ? String(Math.max(1, Math.round(Number(width) * source.image.naturalHeight / source.image.naturalWidth))) : "");
+                    }
+                  }} />
+                  Fit to square without cropping
+                </label>
+                <p className="mt-1 text-xs leading-5 text-blue-900">
+                  {square ? "Change either side to set the square size. " : "Center the full photo in a square. "}
+                  {format === "image/jpeg" ? "JPG adds white padding." : "PNG and WebP add transparent padding."}
+                </p>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm font-medium text-slate-700">Width (px)
                   <input className={inputStyle} type="number" min="1" max={MAX_IMAGE_SIDE} step="1" required value={width} onChange={(event) => changeDimension("width", event.target.value)} />
@@ -240,13 +268,17 @@ export default function ImageTool({ mode }: { mode: ImageToolMode }) {
                 </label>
               </div>
               <label className="flex items-start gap-2 text-sm text-slate-700">
-                <input type="checkbox" checked={keepRatio} className="mt-1 accent-blue-700" onChange={(event) => {
+                <input type="checkbox" disabled={square} checked={keepRatio} className="mt-1 accent-blue-700" onChange={(event) => {
                   resetResult();
                   setKeepRatio(event.target.checked);
                   if (event.target.checked && source && width) setHeight(String(Math.max(1, Math.round(Number(width) * source.image.naturalHeight / source.image.naturalWidth))));
                 }} />
                 Keep original proportions
               </label>
+              {!keepRatio && source && Number(width) > 0 && Number(height) > 0 &&
+                Math.abs(Number(width) * source.image.naturalHeight / source.image.naturalWidth - Number(height)) > 1 && (
+                  <p role="status" className="text-sm text-amber-800">These dimensions will stretch the photo. Keep original proportions or fit it to a square to prevent distortion.</p>
+                )}
               {dimensionsTooLarge && <p className="text-sm text-red-700">Choose dimensions up to {MAX_IMAGE_SIDE.toLocaleString("en-US")} pixels per side and {MAX_IMAGE_PIXELS.toLocaleString("en-US")} total pixels.</p>}
             </>
           )}

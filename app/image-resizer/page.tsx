@@ -4,7 +4,7 @@ import ImageToolPage from "@/components/ImageToolPage";
 export const metadata = backgroundPageMetadata(
   "/image-resizer",
   "Free Image Resizer | Resize JPG, PNG and WebP Online",
-  "Resize JPG, PNG or WebP to an exact width and height online. Keep the aspect ratio and download for free. Your image stays on your device.",
+  "Resize JPG, PNG or WebP to exact pixel dimensions or make a photo square without cropping. Add white or transparent padding right in your browser.",
   "website",
 );
 

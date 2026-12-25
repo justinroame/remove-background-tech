@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     { url: `${baseUrl}/remove-color`, lastModified: pngToolsUpdated },
-    { url: `${baseUrl}/image-resizer` },
+    { url: `${baseUrl}/image-resizer`, lastModified: new Date("2026-12-24T17:00:00.000Z") },
     { url: `${baseUrl}/image-compressor` },
     { url: `${baseUrl}/image-upscaler` },
     ...backgroundTopicSlugs.map(slug => ({
