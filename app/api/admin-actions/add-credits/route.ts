@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   const email = formData.get("email") as string;
   const amountStr = formData.get("amount") as string;
 
-  if (!isAdmin() || !email || !amountStr) {
+  if (!(await isAdmin()) || !email || !amountStr) {
     return new Response("Unauthorized", { status: 401 });
   }
 

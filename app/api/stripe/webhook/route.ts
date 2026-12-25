@@ -7,7 +7,7 @@ import { getStripe } from "@/lib/stripe";
 export async function POST(req: Request) {
   const stripe = getStripe();
 
-  const sig = headers().get("stripe-signature");
+  const sig = (await headers()).get("stripe-signature");
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
   if (!sig || !webhookSecret) {

@@ -12,19 +12,19 @@ export const metadata = { robots: { index: false, follow: false } };
 
 async function signIn(formData: FormData) {
   "use server";
-  redirect(startAdminSession(formData.get("password")) ? "/admin" : "/admin?error=1");
+  redirect((await startAdminSession(formData.get("password"))) ? "/admin" : "/admin?error=1");
 }
 
 export default async function AdminDashboard({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: Promise<{ error?: string }>;
 }) {
-  if (!isAdmin()) {
+  if (!(await isAdmin())) {
     return (
       <main className="mx-auto max-w-md p-8">
         <h1 className="mb-4 text-2xl font-bold">Admin sign-in</h1>
-        {searchParams.error && <p role="alert">Unable to sign in.</p>}
+        {(await searchParams).error && <p role="alert">Unable to sign in.</p>}
         <form action={signIn} className="space-y-4">
           <label htmlFor="admin-password">Admin password</label>
           <input id="admin-password" name="password" type="password" required

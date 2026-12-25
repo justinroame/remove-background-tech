@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const origin = process.env.NEXT_PUBLIC_BASE_URL || new URL(req.url).origin;
     if (body?.offer === "welcome") {
-      const deadline = readWelcomeDeadline();
+      const deadline = await readWelcomeDeadline();
       if (!deadline || deadline <= Date.now()) {
         return NextResponse.json({ error: "The first purchase offer has expired." }, { status: 410 });
       }
